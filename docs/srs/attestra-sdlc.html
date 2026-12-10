@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attestra — SDLC Playbook v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.ph-head{display:flex;gap:6mm;align-items:flex-start;margin-bottom:5mm}
+.ph-num{font:400 64pt/0.85 var(--serif);color:var(--ember-deep)}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0 5mm}
+.meta div{border-top:1.2pt solid var(--ink);padding-top:1.5mm;font-size:8.4pt}
+.meta span{display:block;font:600 6.5pt var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-p);margin-bottom:.8mm}
+ol.steps{list-style:none;counter-reset:s;max-width:170mm}
+ol.steps li{counter-increment:s;position:relative;padding:1.7mm 0 1.7mm 10mm;border-bottom:.5pt solid var(--rule);font-size:8.8pt}
+ol.steps li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1.9mm;font:600 7.5pt var(--mono);color:var(--ember-deep)}
+.gate{background:var(--ink);color:var(--paper);border-radius:3px;padding:4mm 5mm;margin-top:4mm}
+.gate h4{font:600 7pt var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ember);margin-bottom:2mm}
+.gate ul{list-style:none;columns:2;column-gap:8mm;font-size:8.2pt}
+.gate li{padding:.8mm 0 .8mm 5mm;position:relative;break-inside:avoid}
+.gate li:before{content:"";position:absolute;left:0;top:2.1mm;width:2.4mm;height:2.4mm;border:.8pt solid var(--verify)}
+.flow{display:grid;grid-template-columns:repeat(8,1fr);gap:1.5mm;margin:6mm 0}
+.flow div{background:var(--surf);border:.5pt solid var(--line);border-radius:3px;padding:2.5mm 2mm;font-size:7.4pt;color:var(--paper)}
+.flow div b{display:block;font:400 16pt var(--serif);color:var(--ember)}
+.flow div span{font:500 6pt var(--mono);color:var(--muted);display:block;margin-top:1mm}
+td.y{color:var(--verify-deep);font-weight:600} td.n{color:var(--crit-deep);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="page dark" style="padding:0">
+  <div style="position:absolute;inset:0;background:radial-gradient(90mm 90mm at 78% 30%,rgba(255,90,31,.14),transparent 70%)"></div>
+  <div style="position:absolute;right:-8mm;top:18mm" class="iso"><div class="stack"><div class="plate p1"></div><div class="plate p2"></div><div class="plate p3"></div><div class="plate p4"></div></div></div>
+  <div style="position:absolute;left:20mm;top:20mm" class="logo"><div class="mark"></div><span style="font-size:11pt">Attestra</span></div>
+  <div style="position:absolute;left:20mm;right:20mm;bottom:38mm">
+    <div class="eyebrow">SDLC Playbook · v1.0 · Companion to SRS v1.0</div>
+    <h1 style="font-size:56pt;max-width:165mm">From idea to launch,<br><em>one gate at a time.</em></h1>
+    <p class="lead" style="margin-top:7mm;max-width:135mm">The development process for Attestra: which model we follow, the eight phases, every step inside them, and the checklist that must pass before moving on.</p>
+  </div>
+  <div style="position:absolute;left:20mm;right:20mm;bottom:14mm;display:flex;justify-content:space-between;font:500 7pt var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-top:.5pt solid var(--line);padding-top:4mm">
+    <span>Prepared 08 Dec 2026</span><span>Model: Agile + Secure SDLC + Eval-driven AI</span><span>24-month horizon</span>
+  </div>
+</section>
+
+<!-- WHICH SDLC -->
+<section class="page">
+  <div class="eyebrow">01 — Which SDLC model</div>
+  <h2>Not Waterfall. Not "just Agile."<br>A <em>hybrid built for trust.</em></h2>
+  <p class="lead">Attestra is a security product run by AI agents. Customers trust it to judge their code, so the process has to move fast and still prove that every release is safe and accurate. No single textbook model does both.</p>
+  <table style="margin-top:5mm">
+    <tr><th>Model</th><th>Fast feedback</th><th>Handles changing AI</th><th>Security proof</th><th>Verdict</th></tr>
+    <tr><td><b>Waterfall</b></td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>Too slow; AI models change every few months</td></tr>
+    <tr><td><b>V-Model</b></td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>Good test discipline, too rigid for a startup</td></tr>
+    <tr><td><b>Spiral</b></td><td>Partly</td><td>Partly</td><td class="y">Yes</td><td>Risk-driven, but heavy documentation</td></tr>
+    <tr><td><b>Scrum / Agile</b></td><td class="y">Yes</td><td class="y">Yes</td><td class="n">Not alone</td><td>Right core, needs security added</td></tr>
+    <tr><td><b>Lean Startup</b></td><td class="y">Yes</td><td>Partly</td><td class="n">No</td><td>Right for validating demand first</td></tr>
+  </table>
+  <h3>Our model: four layers working together</h3>
+  <div class="cols" style="gap:4mm">
+    <div class="card"><div class="kicker">Layer 1 · Before code</div><h4 style="margin-top:1.5mm">Lean validation</h4><p>Prove agencies will pay with manual audits before building the full product (Phase 0).</p></div>
+    <div class="card"><div class="kicker">Layer 2 · Delivery engine</div><h4 style="margin-top:1.5mm">Scrum, 2-week sprints</h4><p>Small, shippable increments; demo every sprint; backlog reprioritised from real customer feedback.</p></div>
+    <div class="card"><div class="kicker">Layer 3 · Security throughout</div><h4 style="margin-top:1.5mm">Secure SDLC (NIST SSDF / OWASP SAMM)</h4><p>Threat modelling in design, security checks in every pull request, penetration tests before launch. Required for SOC 2.</p></div>
+    <div class="card"><div class="kicker">Layer 4 · AI quality</div><h4 style="margin-top:1.5mm">Eval-driven development</h4><p>Every agent change is scored on a fixed benchmark of seeded bugs. No score gain means no release.</p></div>
+  </div>
+  <div class="note" style="margin-top:5mm"><b>Phase gates</b> sit between phases, so there is structure without Waterfall's rigidity. Inside a phase, work runs in sprints. A gate is passed only when every checklist item is true, and it is signed off by the founder and the tech lead.</div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>02</span></div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="page dark">
+  <div class="eyebrow">02 — The eight phases</div>
+  <h2>The whole journey <em>at a glance</em></h2>
+  <div class="flow">
+    <div><b>0</b>Validate<span>W1–W8</span></div>
+    <div><b>1</b>Plan &amp; require<span>W5–W8</span></div>
+    <div><b>2</b>Design<span>W7–W11</span></div>
+    <div><b>3</b>Build<span>W10–W36</span></div>
+    <div><b>4</b>Test &amp; verify<span>every sprint</span></div>
+    <div><b>5</b>Release<span>W30–W36</span></div>
+    <div><b>6</b>Operate<span>from W30</span></div>
+    <div><b>7</b>Improve<span>forever</span></div>
+  </div>
+  <table style="color:var(--paper)">
+    <tr><th style="color:var(--muted);border-color:var(--paper)">Phase</th><th style="color:var(--muted);border-color:var(--paper)">Main question</th><th style="color:var(--muted);border-color:var(--paper)">Key output</th><th style="color:var(--muted);border-color:var(--paper)">Gate</th></tr>
+    <tr><td style="border-color:var(--line)">0 Validate</td><td style="border-color:var(--line)">Will agencies pay?</td><td style="border-color:var(--line)">10 paid manual audits, interview notes</td><td style="border-color:var(--line)">G0 Go / no-go</td></tr>
+    <tr><td style="border-color:var(--line)">1 Plan</td><td style="border-color:var(--line)">What exactly do we build first?</td><td style="border-color:var(--line)">Frozen MVP scope, backlog, budget</td><td style="border-color:var(--line)">G1 Scope locked</td></tr>
+    <tr><td style="border-color:var(--line)">2 Design</td><td style="border-color:var(--line)">How will it work and look?</td><td style="border-color:var(--line)">Architecture, threat model, Figma screens</td><td style="border-color:var(--line)">G2 Design approved</td></tr>
+    <tr><td style="border-color:var(--line)">3 Build</td><td style="border-color:var(--line)">Can we ship it in small pieces?</td><td style="border-color:var(--line)">Working increments every 2 weeks</td><td style="border-color:var(--line)">Definition of Done per item</td></tr>
+    <tr><td style="border-color:var(--line)">4 Test</td><td style="border-color:var(--line)">Is it correct, safe and accurate?</td><td style="border-color:var(--line)">Test reports, eval scores, pentest</td><td style="border-color:var(--line)">G4 Release candidate</td></tr>
+    <tr><td style="border-color:var(--line)">5 Release</td><td style="border-color:var(--line)">Can customers rely on it?</td><td style="border-color:var(--line)">Private beta → public launch</td><td style="border-color:var(--line)">G5 General availability</td></tr>
+    <tr><td style="border-color:var(--line)">6 Operate</td><td style="border-color:var(--line)">Is it healthy right now?</td><td style="border-color:var(--line)">Dashboards, on-call, incident logs</td><td style="border-color:var(--line)">Monthly SLO review</td></tr>
+    <tr><td style="border-color:var(--line)">7 Improve</td><td style="border-color:var(--line)">Is it getting better every week?</td><td style="border-color:var(--line)">Agent upgrades, new features</td><td style="border-color:var(--line)">Benchmark must rise</td></tr>
+  </table>
+  <p style="font-size:8.6pt;color:var(--muted);margin-top:4mm">Phases overlap on purpose: design starts while validation finishes, and testing runs inside every build sprint, not only at the end. Weeks are from project start.</p>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>03</span></div>
+</section>
+
+<!-- PHASE 0 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">0</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 0 · Weeks 1–8</div><h2 style="margin:0">Validate <em>before</em> you build</h2></div></div>
+  <div class="meta"><div><span>Goal</span>Prove paying demand</div><div><span>Owner</span>Founder</div><div><span>Budget</span>Low: tools + time</div><div><span>Method</span>Lean Startup</div></div>
+  <ol class="steps">
+    <li><b>Clear the name.</b> Trademark search (EU, US, India) and buy domains. Change the name now if needed; it is cheap now and expensive later.</li>
+    <li><b>Make a list of 100 agencies</b> in India, Eastern Europe and LatAm that build for UK/US/EU clients and use AI coding tools.</li>
+    <li><b>Interview 30 of them</b> (30 minutes each). Ask about their last security problem, how they prove quality to clients, and what they pay for today. Do not pitch.</li>
+    <li><b>Offer a free audit</b> of one past project to 10 agencies. Run it by hand using Semgrep, Gitleaks, OSV-Scanner and Claude in a terminal.</li>
+    <li><b>Write a real report</b> in the format of SRS page 18 and present the results in a call. Note which findings they cared about.</li>
+    <li><b>Ask for money:</b> offer a paid audit of a current project at $500–$1,500. Payment is the only real proof of demand.</li>
+    <li><b>Log every finding</b> in a spreadsheet: category, severity, AI tool used, real or false alarm. This becomes the first benchmark.</li>
+    <li><b>Find your first reviewer:</b> a credible security professional willing to sign certificates part-time.</li>
+    <li><b>Decide company setup:</b> where to incorporate, founder agreements, basic contracts for audits (scope and liability limits).</li>
+  </ol>
+  <div class="gate"><h4>Gate G0 · Go / no-go</h4><ul>
+    <li>At least 5 agencies paid for an audit</li><li>At least 2 asked for a second audit</li>
+    <li>50+ labelled findings collected</li><li>Reviewer agreed in writing</li>
+    <li>Name and domain secured</li><li>Company registered or in progress</li>
+  </ul></div>
+  <p style="font-size:8.4pt;margin-top:3mm">If the gate fails: change the buyer (try startups directly) or the offer (monitoring only) and repeat Phase 0. Do not start Phase 3 without passing G0.</p>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>04</span></div>
+</section>
+
+<!-- PHASE 1 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">1</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 1 · Weeks 5–8</div><h2 style="margin:0">Plan &amp; <em>requirements</em></h2></div></div>
+  <div class="meta"><div><span>Goal</span>Lock MVP scope</div><div><span>Owner</span>Founder + tech lead</div><div><span>Input</span>SRS v1.0 + G0 data</div><div><span>Output</span>Backlog v1</div></div>
+  <ol class="steps">
+    <li><b>Update the SRS</b> with what Phase 0 taught you. Remove features nobody asked for; raise the priority of what customers asked for twice.</li>
+    <li><b>Define the MVP</b>: FR-01 to FR-08 and FR-10, FR-13 only. Everything else waits. Write it on one page.</li>
+    <li><b>Write user stories</b> for each requirement: "As a tech lead, I want … so that …", each with acceptance criteria.</li>
+    <li><b>Estimate and prioritise</b> the backlog (story points; MoSCoW). Put it in Linear or Jira.</li>
+    <li><b>Hire or assign the core team</b>: 1 tech lead (Python/agents), 1 full-stack (React), 1 designer (part-time), 1 security reviewer (part-time).</li>
+    <li><b>Set the budget</b>: cloud, model spend, tools, salaries for 12 months. Decide: bootstrap or raise pre-seed.</li>
+    <li><b>Define success metrics</b> (from SRS §18): false-positive rate, verified-fix rate, audit time, paying agencies.</li>
+    <li><b>Start the risk register</b>: each risk with owner, likelihood and mitigation. Review every sprint.</li>
+    <li><b>Legal baseline</b>: terms of service, privacy policy, data processing agreement (GDPR), certificate scope wording reviewed by a lawyer.</li>
+  </ol>
+  <div class="gate"><h4>Gate G1 · Scope locked</h4><ul>
+    <li>MVP fits on one page</li><li>Backlog estimated for 13 sprints</li>
+    <li>Team and budget confirmed</li><li>Metrics have target numbers</li>
+    <li>Legal drafts reviewed</li><li>Risk register created</li>
+  </ul></div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>05</span></div>
+</section>
+
+<!-- PHASE 2 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">2</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 2 · Weeks 7–11</div><h2 style="margin:0">Design: system, <em>security, screens</em></h2></div></div>
+  <div class="meta"><div><span>Goal</span>Blueprint before code</div><div><span>Owner</span>Tech lead + designer</div><div><span>Method</span>ADRs, STRIDE, Figma</div><div><span>Output</span>Approved design pack</div></div>
+  <h3 style="margin-top:2mm">2A · System design</h3>
+  <ol class="steps">
+    <li><b>Architecture diagram</b> from SRS §06, refined into components, data flows and trust boundaries.</li>
+    <li><b>Architecture Decision Records (ADRs)</b>: one short file per big choice (LangGraph, MongoDB, gVisor, LiteLLM) with reasons and alternatives.</li>
+    <li><b>Data model</b>: final MongoDB collections, indexes, retention rules, which region stores what.</li>
+    <li><b>API contract</b>: write the OpenAPI spec first so frontend and backend can work in parallel.</li>
+    <li><b>Agent design</b>: the LangGraph graph, each agent's inputs and outputs, retry limits, cost caps, and where a human can interrupt.</li>
+  </ol>
+  <h3>2B · Security design</h3>
+  <ol class="steps">
+    <li><b>Threat model</b> with STRIDE: how could an attacker steal client code, escape a sandbox, poison an agent with a malicious repo (prompt injection), or forge a certificate?</li>
+    <li><b>Security requirements</b> from the threat model become backlog items with "Must" priority.</li>
+    <li><b>Sandbox design review</b> by the security reviewer before any client code is run.</li>
+  </ol>
+  <h3>2C · UX/UI design</h3>
+  <ol class="steps">
+    <li><b>Design tokens in Figma</b>: colours, type, spacing exactly as SRS §10–11. The same tokens go into Tailwind.</li>
+    <li><b>High-fidelity screens</b> for every MVP flow, including empty, loading and error states, plus mobile layouts.</li>
+    <li><b>Clickable prototype</b> tested with 5 agency users. Fix what confuses them.</li>
+    <li><b>Accessibility check</b> on designs: contrast, focus order, labels (WCAG 2.2 AA).</li>
+  </ol>
+  <div class="gate"><h4>Gate G2 · Design approved</h4><ul>
+    <li>ADRs written for all major choices</li><li>Threat model reviewed by security</li>
+    <li>OpenAPI spec agreed</li><li>Prototype tested with 5 users</li>
+    <li>Design tokens exported to code</li><li>No open "Must" design questions</li>
+  </ul></div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>06</span></div>
+</section>
+
+<!-- PHASE 3 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">3</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 3 · Weeks 10–36 · 13 sprints (S0–S12)</div><h2 style="margin:0">Build in <em>two-week sprints</em></h2></div></div>
+  <table>
+    <tr><th>Sprint</th><th>Focus</th><th>Demo at the end</th></tr>
+    <tr><td class="mono">S0</td><td>Repo, CI/CD, environments, auth, design system in React</td><td>Log in to an empty, styled app on staging</td></tr>
+    <tr><td class="mono">S1–S2</td><td>GitHub app, projects, sandbox runner, Cartographer agent</td><td>Connect a repo and see its code map</td></tr>
+    <tr><td class="mono">S3–S4</td><td>Security + Reliability agents, findings list, live progress</td><td>Watch a live audit find real issues</td></tr>
+    <tr><td class="mono">S5–S6</td><td>Reproducer + Referee, benchmark harness</td><td>Findings with failing tests; false positives rejected</td></tr>
+    <tr><td class="mono">S7–S8</td><td>Fixer, fix pull requests, finding detail page</td><td>One click opens a verified fix PR</td></tr>
+    <tr><td class="mono" style="white-space:nowrap">S9–S10</td><td>Reviewer queue, reports, certificates, verify page</td><td>Signed certificate with public URL</td></tr>
+    <tr><td class="mono">S11</td><td>Agency workspaces, white-label, Stripe billing</td><td>An agency pays and brands its report</td></tr>
+    <tr><td class="mono">S12</td><td>Hardening, performance, bug fixing only</td><td>Release candidate</td></tr>
+  </table>
+  <h3>Every sprint, the same rhythm</h3>
+  <div class="cols3" style="font-size:8.4pt">
+    <div class="card"><div class="kicker">Day 1</div><h4 style="margin-top:1.5mm">Planning</h4><p>Pick stories from the top of the backlog; check capacity.</p></div>
+    <div class="card"><div class="kicker">Daily</div><h4 style="margin-top:1.5mm">15-min stand-up</h4><p>Done, next, blocked. Watch the eval dashboard.</p></div>
+    <div class="card"><div class="kicker">Day 10</div><h4 style="margin-top:1.5mm">Demo + retro</h4><p>Show working software to a real agency; agree one process fix.</p></div>
+  </div>
+  <h3>Definition of Done (every story)</h3>
+  <div class="gate" style="margin-top:2mm"><h4>A story is done only when</h4><ul>
+    <li>Code reviewed by one other engineer</li><li>Unit tests written; coverage not lowered</li>
+    <li>CI passes: lint, types, tests, Semgrep, Gitleaks</li><li>No new high dependency vulnerabilities</li>
+    <li>Agent changes: benchmark score equal or higher</li><li>UI matches Figma; keyboard and contrast checked</li>
+    <li>Strings are translatable (no hard-coded text)</li><li>Deployed to staging and demoed</li>
+  </ul></div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>07</span></div>
+</section>
+
+<!-- PHASE 4 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">4</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 4 · Every sprint, then a full pass at W30–W33</div><h2 style="margin:0">Test &amp; <em>verify</em></h2></div></div>
+  <p class="lead" style="font-size:10.5pt">A security product that ships a security bug loses its reason to exist. Testing is continuous, then a full independent pass happens before launch.</p>
+  <table style="margin-top:4mm">
+    <tr><th>Test type</th><th>What it checks</th><th>Tools</th><th>When</th></tr>
+    <tr><td><b>Unit</b></td><td>Functions and components</td><td>pytest, Vitest</td><td>Every commit</td></tr>
+    <tr><td><b>Integration</b></td><td>API + MongoDB + queue together</td><td>pytest + Testcontainers</td><td>Every PR</td></tr>
+    <tr><td><b>End-to-end</b></td><td>Full user flows in a browser</td><td>Playwright</td><td>Nightly</td></tr>
+    <tr><td><b>Agent evals</b></td><td>Recall, false positives, fix success, cost</td><td>Own benchmark + Langfuse</td><td>Every agent change + nightly</td></tr>
+    <tr><td><b>Adversarial</b></td><td>Malicious repos: prompt injection, sandbox escape attempts</td><td>Red-team test repos</td><td>Weekly</td></tr>
+    <tr><td><b>SAST / SCA</b></td><td>Our own code and dependencies</td><td>Semgrep, OSV-Scanner, Trivy</td><td>Every PR</td></tr>
+    <tr><td><b>DAST</b></td><td>Running app for web vulnerabilities</td><td>OWASP ZAP</td><td>Weekly on staging</td></tr>
+    <tr><td><b>Penetration test</b></td><td>Independent attackers</td><td>External firm</td><td>Before launch, then yearly</td></tr>
+    <tr><td><b>Load</b></td><td>100 audits at once; dashboard speed</td><td>k6, Locust</td><td>Before launch</td></tr>
+    <tr><td><b>Accessibility</b></td><td>WCAG 2.2 AA</td><td>axe, manual screen reader</td><td>Every UI PR + before launch</td></tr>
+    <tr><td><b>Localisation</b></td><td>Text overflow, right-to-left layout</td><td>Pseudo-locale build</td><td>Before each new language</td></tr>
+    <tr><td><b>User acceptance</b></td><td>Real agencies complete real audits</td><td>Beta programme</td><td>Phase 5</td></tr>
+  </table>
+  <div class="gate"><h4>Gate G4 · Release candidate</h4><ul>
+    <li>Benchmark: false positives &lt; 10%</li><li>Median audit &lt; 20 minutes</li>
+    <li>Pentest: no open critical or high</li><li>Sandbox escape tests all blocked</li>
+    <li>Load test meets NFR-06</li><li>Accessibility audit passed</li>
+  </ul></div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>08</span></div>
+</section>
+
+<!-- PHASE 5 + 6 -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">5</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 5 · Weeks 30–36</div><h2 style="margin:0">Release <em>in stages</em></h2></div></div>
+  <ol class="steps">
+    <li><b>Private beta</b> with the Phase 0 agencies (10–15). Feature flags let you turn features on per customer.</li>
+    <li><b>Collect feedback weekly</b>; fix blockers within the sprint. Measure: did they run a second audit without help?</li>
+    <li><b>Prepare operations</b>: runbooks, status page, support inbox, on-call rotation, backups tested by a real restore.</li>
+    <li><b>Paid early access</b> for 40 agencies; billing live; first certificates issued publicly.</li>
+    <li><b>Public launch</b>: launch post, first "State of AI-built code" report, GitHub Marketplace listing.</li>
+  </ol>
+  <div class="gate" style="margin-bottom:6mm"><h4>Gate G5 · General availability</h4><ul>
+    <li>Beta agencies rate it 8/10 or higher</li><li>Restore from backup tested</li>
+    <li>Status page and on-call live</li><li>Terms, privacy, DPA published</li>
+  </ul></div>
+  <div class="ph-head"><div class="ph-num">6</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 6 · From week 30, ongoing</div><h2 style="margin:0">Operate &amp; <em>monitor</em></h2></div></div>
+  <ol class="steps">
+    <li><b>Service level objectives</b>: 99.9% availability, audit success rate, p95 page speed. Alerts when they slip.</li>
+    <li><b>Track every agent run</b> in Langfuse: cost, steps, failures. Alert on cost spikes per tenant.</li>
+    <li><b>Incident process</b>: detect → respond → fix → blameless post-mortem within 5 days → action items into the backlog.</li>
+    <li><b>Security operations</b>: patch dependencies weekly, rotate secrets, review access monthly, run a bug bounty.</li>
+    <li><b>Compliance evidence</b> collected automatically (Vanta or Drata) for SOC 2 Type I by month 9, Type II by month 18.</li>
+  </ol>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>09</span></div>
+</section>
+
+<!-- PHASE 7 + ROLES -->
+<section class="page">
+  <div class="ph-head"><div class="ph-num">7</div><div><div class="eyebrow" style="margin-bottom:2mm">Phase 7 · Forever</div><h2 style="margin:0">Improve: the <em>self-improving</em> loop</h2></div></div>
+  <ol class="steps">
+    <li><b>Collect outcomes</b> from every audit: Referee verdicts, reviewer approvals and rejections, PRs merged by clients.</li>
+    <li><b>Grow the benchmark</b> each month with new anonymised bug patterns (only from clients who opted in).</li>
+    <li><b>Try one improvement at a time</b>: a new prompt, model, rule or tool. Run it against the benchmark.</li>
+    <li><b>Promote only winners</b>: better recall with no rise in false positives or cost. Record the result in <code>eval_runs</code>.</li>
+    <li><b>Turn repeat fixes into rules</b>: patterns the Fixer solves often become Semgrep rules, which are cheaper and deterministic.</li>
+    <li><b>Quarterly roadmap review</b>: add the "Should" features (FR-11, 12, 14, 15, 16) based on what customers ask for most.</li>
+  </ol>
+  <h3 style="margin-top:7mm">Who is responsible (RACI)</h3>
+  <table>
+    <tr><th>Activity</th><th>Founder</th><th>Tech lead</th><th>Engineers</th><th>Designer</th><th>Security reviewer</th></tr>
+    <tr><td>Validation &amp; sales</td><td class="mono">A/R</td><td class="mono">C</td><td class="mono">–</td><td class="mono">–</td><td class="mono">C</td></tr>
+    <tr><td>Scope &amp; backlog</td><td class="mono">A</td><td class="mono">R</td><td class="mono">C</td><td class="mono">C</td><td class="mono">C</td></tr>
+    <tr><td>Architecture &amp; ADRs</td><td class="mono">I</td><td class="mono">A/R</td><td class="mono">C</td><td class="mono">–</td><td class="mono">C</td></tr>
+    <tr><td>Threat model</td><td class="mono">I</td><td class="mono">R</td><td class="mono">C</td><td class="mono">–</td><td class="mono">A</td></tr>
+    <tr><td>UI design</td><td class="mono">C</td><td class="mono">C</td><td class="mono">C</td><td class="mono">A/R</td><td class="mono">–</td></tr>
+    <tr><td>Build &amp; test</td><td class="mono">I</td><td class="mono">A</td><td class="mono">R</td><td class="mono">C</td><td class="mono">C</td></tr>
+    <tr><td>Release decision</td><td class="mono">A</td><td class="mono">R</td><td class="mono">C</td><td class="mono">I</td><td class="mono">C</td></tr>
+    <tr><td>Certificate sign-off</td><td class="mono">I</td><td class="mono">I</td><td class="mono">–</td><td class="mono">–</td><td class="mono">A/R</td></tr>
+  </table>
+  <p class="mono" style="font-size:7pt">R = does the work · A = final decision · C = consulted · I = informed</p>
+  <div class="note" style="margin-top:5mm"><b>Start today:</b> Phase 0, step 1 (name check) and step 2 (agency list). Engineering setup (Sprint 0) can begin in parallel only once G0 shows paying interest.</div>
+  <div class="folio"><span>Attestra · SDLC Playbook</span><span>10</span></div>
+</section>
+
+</body>
+</html>

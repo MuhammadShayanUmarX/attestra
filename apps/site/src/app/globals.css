@@ -1,0 +1,89 @@
+/* Attestra marketing site — tokens identical to apps/web (to be extracted to packages/tokens). */
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink: #0c0e0d;
+  --color-surface: #15181a;
+  --color-surface-2: #1c2022;
+  --color-line: #2a2f31;
+  --color-line-strong: #363c3f;
+  --color-paper: #f4f1ea;
+  --color-paper-2: #e9e4d8;
+  --color-card: #fbf9f4;
+  --color-rule: #d6d0c2;
+  --color-muted: #a3aba7;
+  --color-faint: #7d8581;
+  --color-muted-p: #5a615e;      /* 5.63:1 on paper */
+  --color-body-p: #3b403d;
+  --color-ember: #ff5a1f;
+  --color-ember-hover: #ff7340;
+  --color-ember-deep: #b23a0c;   /* 5.31:1 on paper */
+  --color-verify: #2fd08a;
+  --color-verify-deep: #0f7a4c;
+  --color-critical: #ff5d6c;
+  --color-critical-deep: #b4232f;
+  --color-medium: #f5b82e;
+  --color-info: #7fb2ff;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+
+  --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  :focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; }
+  ::selection { background: color-mix(in srgb, var(--color-ember) 35%, transparent); }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.02;
+}
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Scroll reveal: content is visible by default (no-JS, reduced motion);
+   the Reveal component opts elements into the animation. */
+.reveal-armed { opacity: 0; transform: translateY(14px); }
+.reveal-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out-quick), transform 600ms var(--ease-out-quick); }
+
+/* Static seal (fallback for no-WebGL / reduced motion / first paint). */
+.seal-static { position: relative; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-42deg); }
+.seal-static .plate { position: absolute; width: 260px; height: 260px; left: -130px; top: -130px; border-radius: 14px; }
+.seal-static .p1 { background: #1a1e20; box-shadow: 0 0 0 1px #2f3537, 24px 24px 60px rgba(0,0,0,.7); }
+.seal-static .p2 { transform: translateZ(36px); background: #20262a repeating-linear-gradient(0deg, transparent 0 18px, rgba(127,178,255,.16) 18px 20px); box-shadow: 0 0 0 1px #3a4144; }
+.seal-static .p3 { transform: translateZ(72px); background: #262d31 linear-gradient(90deg, transparent 0 30%, rgba(255,93,108,.35) 30% 46%, transparent 46%); box-shadow: 0 0 0 1px #454d50; }
+.seal-static .p4 { transform: translateZ(120px); background: linear-gradient(135deg,#ff7a45,#ff5a1f 45%,#c8410f); box-shadow: 0 0 0 1px #ff9a6e, 0 0 80px rgba(255,90,31,.45); }
+.seal-static .p4::after { content:""; position:absolute; inset:58px; border:7px solid #0c0e0d; border-radius:4px; transform:rotate(45deg); }
+.seal-static .p4::before { content:""; position:absolute; inset:99px; background:#0c0e0d; transform:rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .reveal-armed { opacity: 1; transform: none; }
+}

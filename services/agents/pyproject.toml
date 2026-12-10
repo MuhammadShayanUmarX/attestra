@@ -1,0 +1,11 @@
+[project]
+name = "attestra-agents"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["langgraph>=0.6", "langgraph-checkpoint-mongodb>=0.1", "litellm>=1.50", "celery>=5.4", "redis>=5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

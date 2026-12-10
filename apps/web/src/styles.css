@@ -1,0 +1,83 @@
+/* Attestra design tokens — SRS §10–11, UI/UX Design Pack Foundations.
+   Every colour pair used for text is measured ≥ 4.5:1 (WCAG 2.2 AA). */
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink: #0c0e0d;
+  --color-surface: #15181a;
+  --color-surface-2: #1c2022;
+  --color-sunken: #0a0c0b;
+  --color-line: #2a2f31;
+  --color-line-strong: #363c3f;
+  --color-paper: #f4f1ea;
+  --color-paper-2: #e9e4d8;
+  --color-muted: #a3aba7;        /* 8.25:1 on ink */
+  --color-faint: #7d8581;        /* labels ≥ 4.5:1 on ink */
+  --color-ember: #ff5a1f;        /* 6.21:1 on ink; ink on ember 6.21:1 */
+  --color-ember-hover: #ff7340;
+  --color-ember-press: #e04a12;
+  --color-ember-deep: #b23a0c;   /* 5.31:1 on paper */
+  --color-verify: #2fd08a;
+  --color-critical: #ff5d6c;
+  --color-medium: #f5b82e;
+  --color-info: #7fb2ff;
+  --color-transparent: transparent;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+
+  --radius-control: 2px;
+  --radius-panel: 4px;
+  --radius-card: 8px;
+
+  --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: "ss01", "cv11";
+  }
+  /* Focus is always visible for keyboard users (NFR-09). */
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+  ::selection { background: color-mix(in srgb, var(--color-ember) 35%, transparent); }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #1c2022 25%, #262b2e 50%, #1c2022 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  border-radius: 2px;
+}

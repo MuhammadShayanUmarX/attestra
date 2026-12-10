@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attestra — Software Requirements Specification v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+:root{
+  --ink:#0C0E0D; --surf:#15181A; --surf2:#1C2022; --line:#2A2F31; --line2:#363C3F;
+  --paper:#F4F1EA; --paper2:#E9E4D8; --rule:#D6D0C2;
+  --muted:#A3ABA7; --muted-p:#5A615E;
+  --ember:#FF5A1F; --ember-deep:#B23A0C;
+  --verify:#2FD08A; --verify-deep:#0F7A4C;
+  --amber:#F5B82E; --crit:#FF5D6C; --crit-deep:#B4232F; --info:#7FB2FF;
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Geist","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10pt;line-height:1.55}
+.page{width:210mm;height:297mm;background:var(--paper);position:relative;overflow:hidden;page-break-after:always;padding:22mm 20mm 20mm}
+.page.dark{background:var(--ink);color:var(--paper)}
+.folio{position:absolute;left:20mm;right:20mm;bottom:10mm;display:flex;justify-content:space-between;font:500 7pt var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-p)}
+.dark .folio{color:var(--muted)}
+.eyebrow{font:600 7.5pt var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ember-deep);margin-bottom:5mm}
+.dark .eyebrow{color:var(--ember)}
+h1{font:400 44pt/1.02 var(--serif);letter-spacing:-.01em}
+h2{font:400 28pt/1.08 var(--serif);letter-spacing:-.005em;margin-bottom:6mm}
+h2 em,h1 em{font-style:italic;color:var(--ember-deep)}
+.dark h2 em,.dark h1 em{color:var(--ember)}
+h3{font:600 11pt var(--sans);margin:6mm 0 2.5mm;letter-spacing:-.005em}
+p{margin-bottom:3mm;max-width:150mm}
+.lead{font-size:12pt;line-height:1.5;color:#2c302e;max-width:155mm}
+.dark .lead{color:#d9d5cc}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+table{width:100%;border-collapse:collapse;font-size:8.6pt;margin:2mm 0 4mm}
+th{font:600 7pt var(--mono);letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--muted-p);border-bottom:1.2pt solid var(--ink);padding:2mm 2mm 1.6mm}
+td{border-bottom:.5pt solid var(--rule);padding:1.8mm 2mm;vertical-align:top}
+td code,p code,li code{font:500 8pt var(--mono);background:var(--paper2);padding:.2mm 1mm;border-radius:2px}
+.tag{display:inline-block;font:600 6.5pt var(--mono);letter-spacing:.06em;padding:.6mm 1.6mm;border-radius:2px;text-transform:uppercase}
+.t-must{background:var(--ink);color:var(--paper)} .t-should{background:var(--paper2);color:var(--ink);border:.5pt solid var(--rule)}
+ul.clean{list-style:none;max-width:160mm} ul.clean li{padding:1.4mm 0 1.4mm 5mm;position:relative;border-bottom:.5pt solid var(--rule)}
+ul.clean li:before{content:"";position:absolute;left:0;top:3.3mm;width:2mm;height:2mm;background:var(--ember)}
+.dark ul.clean li{border-color:var(--line)}
+.card{border:.6pt solid var(--rule);background:#FBF9F4;padding:4.5mm;border-radius:3px}
+.card h4{font:600 9.5pt var(--sans);margin-bottom:1.5mm}
+.card p{font-size:8.6pt;color:#3b403d;margin:0}
+.num{font:400 30pt/1 var(--serif);color:var(--ember-deep)}
+.kicker{font:500 7pt var(--mono);color:var(--muted-p);text-transform:uppercase;letter-spacing:.1em}
+.note{border-left:2pt solid var(--ember);padding:2mm 4mm;background:#FBF9F4;font-size:8.8pt;margin:3mm 0;max-width:165mm}
+
+/* ---------- SCREEN MOCKUPS (product UI, dark) ---------- */
+.screen{background:var(--ink);border-radius:6px;overflow:hidden;box-shadow:0 20px 40px -18px rgba(12,14,13,.55),0 0 0 .6pt #000;color:var(--paper);font-family:var(--sans)}
+.chrome{height:7mm;background:#090A0A;display:flex;align-items:center;gap:1.4mm;padding:0 3mm;border-bottom:.5pt solid var(--line)}
+.chrome i{width:2mm;height:2mm;border-radius:50%;background:#2c3133}
+.chrome .url{margin-left:4mm;font:500 6.5pt var(--mono);color:var(--muted);background:var(--surf);padding:.8mm 3mm;border-radius:2px}
+.app{display:grid;grid-template-columns:38mm 1fr;min-height:100%}
+.side{background:#0A0C0B;border-right:.5pt solid var(--line);padding:4mm 3mm;font-size:7.2pt}
+.logo{display:flex;align-items:center;gap:1.8mm;font:600 8.5pt var(--sans);letter-spacing:-.01em;margin-bottom:6mm}
+.mark{width:4.2mm;height:4.2mm;position:relative}
+.mark:before{content:"";position:absolute;inset:0;border:1.2pt solid var(--paper);transform:rotate(45deg) scale(.78)}
+.mark:after{content:"";position:absolute;inset:1.3mm;background:var(--ember);transform:rotate(45deg)}
+.nav a{display:flex;justify-content:space-between;padding:1.6mm 2mm;border-radius:2px;color:var(--muted);text-decoration:none;margin-bottom:.6mm}
+.nav a.on{background:var(--surf2);color:var(--paper);box-shadow:inset 1.2pt 0 0 var(--ember)}
+.nav .sec{font:600 5.8pt var(--mono);letter-spacing:.12em;color:#69716d;margin:4mm 0 1.5mm 2mm;text-transform:uppercase}
+.main{padding:4.5mm 5mm;font-size:7.4pt}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:4mm}
+.topbar h5{font:400 15pt var(--serif);letter-spacing:0}
+.btn{display:inline-flex;align-items:center;gap:1.2mm;font:600 6.8pt var(--sans);padding:1.6mm 3mm;border-radius:2px}
+.btn.pri{background:var(--ember);color:var(--ink)}
+.btn.sec{border:.5pt solid var(--line2);color:var(--paper)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin-bottom:3.5mm}
+.kpi{background:var(--surf);border:.5pt solid var(--line);border-radius:3px;padding:2.6mm 3mm}
+.kpi .l{font:500 5.8pt var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font:400 17pt/1.1 var(--serif);margin-top:1mm}
+.kpi .d{font:500 6pt var(--mono);color:var(--verify)}
+.panel{background:var(--surf);border:.5pt solid var(--line);border-radius:3px;padding:3mm}
+.panel .ph{display:flex;justify-content:space-between;font:600 7pt var(--sans);margin-bottom:2.5mm}
+.panel .ph span{font:500 6pt var(--mono);color:var(--muted)}
+.row{display:grid;grid-template-columns:1.6fr .8fr .7fr .9fr;padding:1.7mm 0;border-top:.5pt solid var(--line);align-items:center}
+.row.h{border:0;font:500 5.6pt var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7d8581}
+.sev{font:600 5.6pt var(--mono);letter-spacing:.06em;padding:.4mm 1.4mm;border-radius:2px;text-transform:uppercase;justify-self:start}
+.s-c{background:rgba(255,93,108,.14);color:var(--crit);box-shadow:inset 0 0 0 .5pt rgba(255,93,108,.4)}
+.s-h{background:rgba(255,90,31,.14);color:var(--ember);box-shadow:inset 0 0 0 .5pt rgba(255,90,31,.4)}
+.s-m{background:rgba(245,184,46,.12);color:var(--amber);box-shadow:inset 0 0 0 .5pt rgba(245,184,46,.35)}
+.s-ok{background:rgba(47,208,138,.12);color:var(--verify);box-shadow:inset 0 0 0 .5pt rgba(47,208,138,.35)}
+.mono{font-family:var(--mono)} .mut{color:var(--muted)}
+.bar{height:1.4mm;background:var(--line);border-radius:1mm;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--verify)}
+
+/* annotation callouts */
+.anno{position:absolute;font:500 6.6pt var(--mono);color:var(--ember-deep);display:flex;align-items:center;gap:1.5mm}
+.anno b{width:4.2mm;height:4.2mm;border-radius:50%;background:var(--ember);color:var(--ink);display:grid;place-items:center;font:700 6.5pt var(--mono)}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5mm 8mm;font-size:8.2pt;margin-top:4mm}
+.legend>div{display:flex;gap:2mm} .legend>div>b{flex:0 0 4.2mm;height:4.2mm;border-radius:50%;background:var(--ember);color:var(--ink);display:grid;place-items:center;font:700 6.5pt var(--mono)}
+
+/* ---------- 3D isometric seal ---------- */
+.iso{position:relative;width:120mm;height:120mm;perspective:none}
+.stack{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-42deg)}
+.plate{position:absolute;width:62mm;height:62mm;left:-31mm;top:-31mm;border-radius:3mm;transform-style:preserve-3d}
+.plate.p1{background:#1A1E20;transform:translateZ(0);box-shadow:0 0 0 .6pt #2f3537, 6mm 6mm 14mm rgba(0,0,0,.7)}
+.plate.p2{background:#20262A;transform:translateZ(9mm);box-shadow:0 0 0 .6pt #3a4144;
+  background-image:repeating-linear-gradient(0deg,transparent 0 4.6mm,rgba(127,178,255,.16) 4.6mm 5.2mm)}
+.plate.p3{background:#262D31;transform:translateZ(18mm);box-shadow:0 0 0 .6pt #454d50;
+  background-image:linear-gradient(90deg,rgba(255,93,108,.0) 0 30%,rgba(255,93,108,.35) 30% 46%,transparent 46%)}
+.plate.p4{transform:translateZ(30mm);background:linear-gradient(135deg,#FF7A45,#FF5A1F 45%,#C8410F);box-shadow:0 0 0 .6pt #ff9a6e,0 0 18mm rgba(255,90,31,.45)}
+.plate.p4:after{content:"";position:absolute;inset:14mm;border:1.6mm solid var(--ink);transform:rotate(45deg);border-radius:1mm}
+.plate.p4:before{content:"";position:absolute;inset:23.5mm;background:var(--ink);transform:rotate(45deg)}
+.beam{position:absolute;left:50%;top:50%;width:.5pt;height:60mm;background:linear-gradient(var(--ember),transparent);transform:translate(-50%,-110%);opacity:.6}
+
+/* diagram */
+.dg{display:grid;gap:2.5mm}
+.node{border:.6pt solid var(--ink);background:#FBF9F4;border-radius:3px;padding:2.6mm 3mm;font-size:8pt}
+.node b{display:block;font:600 8.6pt var(--sans)}
+.node span{font:500 6.6pt var(--mono);color:var(--muted-p)}
+.node.hot{background:var(--ink);color:var(--paper)} .node.hot span{color:var(--muted)}
+.node.em{border-color:var(--ember-deep);box-shadow:inset 2pt 0 0 var(--ember)}
+.arrow{text-align:center;font:500 8pt var(--mono);color:var(--muted-p)}
+.diff>div{white-space:pre}
+.sw{height:20mm;border-radius:3px;padding:2.4mm;display:flex;flex-direction:column;justify-content:flex-end;font:500 6.6pt var(--mono)}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page dark" style="padding:0">
+  <div style="position:absolute;inset:0;background:radial-gradient(90mm 90mm at 78% 34%,rgba(255,90,31,.16),transparent 70%)"></div>
+  <div style="position:absolute;right:-8mm;top:22mm" class="iso">
+    <div class="beam"></div>
+    <div class="stack"><div class="plate p1"></div><div class="plate p2"></div><div class="plate p3"></div><div class="plate p4"></div></div>
+  </div>
+  <div style="position:absolute;left:20mm;top:20mm" class="logo"><div class="mark"></div><span style="font-size:11pt">Attestra</span></div>
+  <div style="position:absolute;left:20mm;right:20mm;bottom:38mm">
+    <div class="eyebrow">Software Requirements Specification · v1.0 · Confidential</div>
+    <h1 style="font-size:60pt;max-width:160mm">Every AI-built app,<br><em>independently verified.</em></h1>
+    <p class="lead" style="margin-top:7mm;max-width:130mm">A multi-agent audit, repair and certification platform for software written with AI. Sold globally through software agencies. Signed off by humans.</p>
+  </div>
+  <div style="position:absolute;left:20mm;right:20mm;bottom:14mm;display:flex;justify-content:space-between;font:500 7pt var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-top:.5pt solid var(--line);padding-top:4mm">
+    <span>Prepared 08 Dec 2026</span><span>Stack: React · Python · MongoDB</span><span>Working name — trademark check pending</span>
+  </div>
+</section>
+
+<!-- ============ 2. CONTENTS ============ -->
+<section class="page">
+  <div class="eyebrow">00 — Contents</div>
+  <h2>What this document <em>specifies</em></h2>
+  <div class="cols" style="margin-top:8mm">
+    <table>
+      <tr><th>§</th><th>Section</th><th>Page</th></tr>
+      <tr><td class="mono">01</td><td>Vision, problem and why now</td><td class="mono">3</td></tr>
+      <tr><td class="mono">02</td><td>Irreplaceability — the eight moats</td><td class="mono">4</td></tr>
+      <tr><td class="mono">03</td><td>Market, personas, international launch</td><td class="mono">5</td></tr>
+      <tr><td class="mono">04</td><td>Functional requirements</td><td class="mono">6</td></tr>
+      <tr><td class="mono">05</td><td>Non-functional requirements</td><td class="mono">7</td></tr>
+      <tr><td class="mono">06</td><td>Multi-agent architecture &amp; framework</td><td class="mono">8</td></tr>
+      <tr><td class="mono">07</td><td>Agent roster &amp; self-improvement loop</td><td class="mono">9</td></tr>
+      <tr><td class="mono">08</td><td>Tech stack</td><td class="mono">10</td></tr>
+      <tr><td class="mono">09</td><td>MongoDB data model &amp; API</td><td class="mono">11</td></tr>
+    </table>
+    <table>
+      <tr><th>§</th><th>Section</th><th>Page</th></tr>
+      <tr><td class="mono">10</td><td>Design system — colour &amp; contrast</td><td class="mono">12</td></tr>
+      <tr><td class="mono">11</td><td>Design system — type, space, motion</td><td class="mono">13</td></tr>
+      <tr><td class="mono">12</td><td>UI · Marketing site</td><td class="mono">14</td></tr>
+      <tr><td class="mono">13</td><td>UI · Agency dashboard</td><td class="mono">15</td></tr>
+      <tr><td class="mono">14</td><td>UI · Live audit (agents at work)</td><td class="mono">16</td></tr>
+      <tr><td class="mono">15</td><td>UI · Finding detail &amp; verified fix</td><td class="mono">17</td></tr>
+      <tr><td class="mono">16</td><td>UI · Certificate &amp; white-label report</td><td class="mono">18</td></tr>
+      <tr><td class="mono">17</td><td>Pricing, go-to-market, roadmap</td><td class="mono">19</td></tr>
+      <tr><td class="mono">18</td><td>Risks, KPIs, open questions</td><td class="mono">20</td></tr>
+    </table>
+  </div>
+  <div class="note" style="margin-top:10mm"><b>How to read this.</b> Requirements are tagged <span class="tag t-must">Must</span> (launch-blocking) or <span class="tag t-should">Should</span> (first 6 months). Each UI page shows the screen, then numbered callouts tied to requirement IDs. "Attestra" is a working name until a trademark and domain search clears it.</div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>02</span></div>
+</section>
+
+<!-- ============ 3. VISION ============ -->
+<section class="page">
+  <div class="eyebrow">01 — Vision</div>
+  <h2>Software is now written faster than<br>anyone can <em>check it.</em></h2>
+  <p class="lead">By 2027 most new business software will be generated by AI coding tools. It ships quickly and fails quietly: leaked API keys, missing access checks, untested payment logic. Agencies deliver these apps to clients who assume someone checked. Usually nobody did.</p>
+  <div class="cols3" style="margin-top:8mm">
+    <div><div class="num">01</div><h3>Problem</h3><p style="font-size:8.8pt">AI-generated apps reach production with security and reliability defects that neither the builder nor the client can see.</p></div>
+    <div><div class="num">02</div><h3>Product</h3><p style="font-size:8.8pt">A team of specialised agents audits the code, writes tests, proposes fixes that are proven by those tests, and produces a signed certificate.</p></div>
+    <div><div class="num">03</div><h3>Promise</h3><p style="font-size:8.8pt">"Attestra-verified" becomes the trust mark clients ask for, like an SSL padlock or SOC 2 badge, for AI-built software.</p></div>
+  </div>
+  <h3 style="margin-top:10mm">Why now (2027–2028)</h3>
+  <ul class="clean">
+    <li><b>Volume.</b> AI coding tools multiply the amount of code shipped; review capacity does not grow with it.</li>
+    <li><b>Regulation.</b> The EU AI Act, the EU Cyber Resilience Act and GDPR push vendors to show evidence that their software is secure.</li>
+    <li><b>Liability.</b> Agencies need proof they delivered safe work. A third-party certificate protects them in disputes.</li>
+    <li><b>Jobs.</b> The platform creates paid reviewer roles: human experts certify what agents find. Humans stay accountable.</li>
+  </ul>
+  <h3>Scope of v1.0</h3>
+  <p style="font-size:9pt">In scope: web applications and APIs in JavaScript/TypeScript and Python, hosted on GitHub, GitLab or Bitbucket. Out of scope for v1: mobile native code, infrastructure-only repos, penetration testing of live production systems.</p>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>03</span></div>
+</section>
+
+<!-- ============ 4. MOATS ============ -->
+<section class="page dark">
+  <div class="eyebrow">02 — Irreplaceability</div>
+  <h2>Eight moats. The scanner<br>is <em>not</em> one of them.</h2>
+  <p class="lead">Any AI lab can ship a code scanner. What they cannot easily copy is independence, accountability, accumulated evidence and distribution. The product is designed so each customer makes the moat deeper.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10mm;margin-top:8mm">
+    <ul class="clean">
+      <li><b>1 · Independence.</b> We never write the client's original code, so we can certify it. Tool vendors grading their own output cannot.</li>
+      <li><b>2 · Human sign-off.</b> Every certificate carries a named, vetted reviewer. That accountability is the product.</li>
+      <li><b>3 · Defect graph.</b> Every audit adds to a private dataset of how AI-generated code fails, by tool, framework and pattern. It compounds.</li>
+      <li><b>4 · Proven fixes.</b> A fix is only shown if a generated test fails before it and passes after it. Results, not opinions.</li>
+    </ul>
+    <ul class="clean">
+      <li><b>5 · Agency channel.</b> Agencies white-label the reports and resell them. Each agency brings dozens of end clients.</li>
+      <li><b>6 · Public verification.</b> Each certificate has a public URL and badge. Clients learn to look for it.</li>
+      <li><b>7 · Compliance mapping.</b> Findings map to OWASP ASVS, GDPR Art. 32, EU CRA and SOC 2 controls. Switching means rebuilding the evidence.</li>
+      <li><b>8 · Model-agnostic core.</b> Any LLM can be swapped in. Price or quality shifts between AI labs make us stronger, not weaker.</li>
+    </ul>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>04</span></div>
+</section>
+
+<!-- ============ 5. MARKET ============ -->
+<section class="page">
+  <div class="eyebrow">03 — Market &amp; launch</div>
+  <h2>Sell to agencies.<br><em>Reach</em> everyone they build for.</h2>
+  <div class="cols3" style="margin:6mm 0">
+    <div class="card"><div class="kicker">Primary buyer</div><h4 style="margin-top:2mm">Agency owner, "Priya"</h4><p>Runs a 25-person dev agency in Bangalore serving UK and US clients. Uses AI tools on every project. Wants a quality signal that wins bids and ends "is it secure?" arguments.</p></div>
+    <div class="card"><div class="kicker">Daily user</div><h4 style="margin-top:2mm">Tech lead, "Marco"</h4><p>Lisbon. Reviews 6 projects a week. Wants findings with proof, fixes as pull requests, and no false alarms.</p></div>
+    <div class="card"><div class="kicker">End reader</div><h4 style="margin-top:2mm">Client founder, "Dana"</h4><p>Austin, non-technical. Reads the report and certificate. Needs plain language and a clear yes or no.</p></div>
+  </div>
+  <h3>International launch plan</h3>
+  <table>
+    <tr><th>Phase</th><th>Regions</th><th>Why</th><th>Localisation</th></tr>
+    <tr><td class="mono">Wave 1</td><td>India, Eastern Europe, LatAm agencies → UK/US/EU clients</td><td>Largest outsourcing agencies; clients abroad need trust signals</td><td>English UI, USD/EUR/GBP/INR billing</td></tr>
+    <tr><td class="mono">Wave 2</td><td>EU (DE, FR, NL, ES), UAE, Saudi Arabia</td><td>CRA and GDPR pressure; public-sector digitisation</td><td>DE, FR, ES, AR (right-to-left); EU data residency</td></tr>
+    <tr><td class="mono">Wave 3</td><td>Japan, Korea, Brazil, Indonesia</td><td>Large domestic agency markets</td><td>JA, KO, PT-BR, ID</td></tr>
+  </table>
+  <h3>Sizing approach (to be validated)</h3>
+  <p style="font-size:9pt">Bottom-up: count agencies with 10–500 staff in Wave-1 regions × projects shipped per year × audit price. We do not quote a TAM figure in this document until interviews with 30 agencies confirm willingness to pay; see §18.</p>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>05</span></div>
+</section>
+
+<!-- ============ 6. FUNCTIONAL ============ -->
+<section class="page">
+  <div class="eyebrow">04 — Functional requirements</div>
+  <h2>What the system <em>must do</em></h2>
+  <table>
+    <tr><th style="width:15mm">ID</th><th>Requirement</th><th style="width:16mm">Priority</th></tr>
+    <tr><td class="mono">FR-01</td><td>Connect repositories through GitHub, GitLab and Bitbucket apps with read-only access by default; write access only for opening fix pull requests.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-02</td><td>Run an audit on demand, on every pull request, or on a schedule. Show live progress per agent.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-03</td><td>Detect secrets, vulnerable dependencies, injection, broken authentication/authorisation, insecure configuration, and missing input validation.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-04</td><td>Generate tests that reproduce each finding. A finding without a reproduction is labelled "unconfirmed".</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-05</td><td>Propose a fix as a diff; mark it "verified" only when the reproduction test fails before and passes after, and the existing test suite still passes.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-06</td><td>Open fix pull requests in the client repo, one per finding or grouped by file.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-07</td><td>Human reviewer queue: approve, reject or edit findings; reviewer identity recorded on the certificate.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-08</td><td>Generate a report in two layers: an executive summary in plain language and a technical appendix. Export to PDF.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-09</td><td>Issue a certificate with a public verification URL, badge and expiry; revoke it automatically if a new critical issue appears.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-10</td><td>Agency workspaces: multiple clients, roles (Owner, Lead, Engineer, Client-viewer), white-label logo, colours and domain.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-11</td><td>Map findings to OWASP Top 10, OWASP ASVS, GDPR Art. 32, EU CRA Annex I and SOC 2 controls.</td><td><span class="tag t-should">Should</span></td></tr>
+    <tr><td class="mono">FR-12</td><td>Continuous monitoring: re-audit on new commits; weekly digest email.</td><td><span class="tag t-should">Should</span></td></tr>
+    <tr><td class="mono">FR-13</td><td>Billing: subscriptions and per-audit credits, multi-currency, VAT/GST handling, invoices.</td><td><span class="tag t-must">Must</span></td></tr>
+    <tr><td class="mono">FR-14</td><td>Reviewer marketplace: vetted freelance security reviewers paid per sign-off.</td><td><span class="tag t-should">Should</span></td></tr>
+    <tr><td class="mono">FR-15</td><td>Public API and CLI so agencies can run audits from their own CI pipelines.</td><td><span class="tag t-should">Should</span></td></tr>
+    <tr><td class="mono">FR-16</td><td>Ask the audit: chat with the findings ("which issues affect payments?"), answering with citations to files and lines.</td><td><span class="tag t-should">Should</span></td></tr>
+  </table>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>06</span></div>
+</section>
+
+<!-- ============ 7. NFR ============ -->
+<section class="page">
+  <div class="eyebrow">05 — Non-functional requirements</div>
+  <h2>How well it <em>must do it</em></h2>
+  <table>
+    <tr><th style="width:17mm">ID</th><th style="width:30mm">Area</th><th>Requirement</th></tr>
+    <tr><td class="mono">NFR-01</td><td>Code isolation</td><td>Client code runs only in single-use sandboxes (gVisor or Firecracker microVMs), with no outbound network except an allow-listed package mirror. Destroyed after each job.</td></tr>
+    <tr><td class="mono">NFR-02</td><td>Data retention</td><td>Source code is never stored after the audit; only findings, snippets of at most 20 lines, and hashes. Configurable retention of 0–90 days.</td></tr>
+    <tr><td class="mono">NFR-03</td><td>LLM privacy</td><td>Model providers are used only under zero-retention, no-training agreements. Enterprise clients can choose a self-hosted model.</td></tr>
+    <tr><td class="mono">NFR-04</td><td>Data residency</td><td>EU, US and India regions. A tenant's data never leaves its chosen region.</td></tr>
+    <tr><td class="mono">NFR-05</td><td>Encryption</td><td>TLS 1.3 in transit; AES-256 at rest; per-tenant keys in a managed KMS.</td></tr>
+    <tr><td class="mono">NFR-06</td><td>Performance</td><td>Median audit of a 50k-line repository under 15 minutes; dashboard pages load in under 1.5 s (largest contentful paint) on a mid-range laptop.</td></tr>
+    <tr><td class="mono">NFR-07</td><td>Availability</td><td>99.9% monthly for the web app and API; audits resume from checkpoints after a crash.</td></tr>
+    <tr><td class="mono">NFR-08</td><td>Accuracy</td><td>Verified findings: false-positive rate under 5%, measured weekly on a held-out benchmark of seeded bugs.</td></tr>
+    <tr><td class="mono">NFR-09</td><td>Accessibility</td><td>WCAG 2.2 AA across the product: all text at least 4.5:1 contrast, full keyboard use, screen-reader labels, reduced-motion support.</td></tr>
+    <tr><td class="mono">NFR-10</td><td>Internationalisation</td><td>All strings externalised (ICU message format); right-to-left layout; locale-aware dates, numbers and currency.</td></tr>
+    <tr><td class="mono">NFR-11</td><td>Auditability</td><td>Every agent action, model call, prompt version and reviewer decision is logged immutably and linked to the certificate.</td></tr>
+    <tr><td class="mono">NFR-12</td><td>Compliance of us</td><td>SOC 2 Type I by month 9, Type II by month 18; ISO 27001 in Wave 2; GDPR data processing agreement available at signup.</td></tr>
+    <tr><td class="mono">NFR-13</td><td>Cost control</td><td>Model spend per audit tracked and capped per plan; cheaper models used for triage, stronger models only for fixes and verification.</td></tr>
+  </table>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>07</span></div>
+</section>
+
+<!-- ============ 8. ARCHITECTURE ============ -->
+<section class="page">
+  <div class="eyebrow">06 — Multi-agent architecture</div>
+  <h2>A supervisor, specialists,<br>and a <em>referee</em> that trusts nothing.</h2>
+  <div style="display:grid;grid-template-columns:1fr 62mm;gap:8mm;margin-top:4mm">
+    <div class="dg">
+      <div class="node hot"><b>Web app · React</b><span>agency dashboard · client portal · reviewer queue</span></div>
+      <div class="arrow">↓ HTTPS / WebSocket (live progress)</div>
+      <div class="node"><b>API · FastAPI (Python)</b><span>auth · tenants · billing · webhooks from Git hosts</span></div>
+      <div class="arrow">↓ enqueue audit job</div>
+      <div class="node em"><b>Orchestrator · LangGraph supervisor</b><span>plans the audit · routes to specialists · checkpoints to MongoDB</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2mm">
+        <div class="node"><b>Cartographer</b><span>maps repo</span></div>
+        <div class="node"><b>Security</b><span>finds vulns</span></div>
+        <div class="node"><b>Reliability</b><span>finds bugs</span></div>
+        <div class="node"><b>Reproducer</b><span>writes failing test</span></div>
+        <div class="node"><b>Fixer</b><span>proposes diff</span></div>
+        <div class="node em"><b>Referee</b><span>verifies in sandbox</span></div>
+      </div>
+      <div class="arrow">↓</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2mm">
+        <div class="node"><b>Sandbox runners</b><span>gVisor containers · no network</span></div>
+        <div class="node"><b>Model gateway · LiteLLM</b><span>Claude · GPT · Gemini · self-hosted</span></div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node"><b>Reporter → Human reviewer → Certificate</b><span>signed PDF · public verify URL · badge</span></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Framework decision</h3>
+      <p style="font-size:8.6pt"><b>LangGraph</b> (open-source, Python) for orchestration.</p>
+      <ul class="clean" style="font-size:8.2pt">
+        <li>Graphs with loops fit "find → reproduce → fix → verify → retry".</li>
+        <li>Official MongoDB checkpointer: audits survive crashes and can pause for human review.</li>
+        <li>Model-agnostic; works with LiteLLM.</li>
+        <li>Human-in-the-loop interrupts are built in.</li>
+      </ul>
+      <h3>Considered</h3>
+      <table style="font-size:7.6pt">
+        <tr><td><b>CrewAI</b></td><td>Faster prototypes, less control over loops and state.</td></tr>
+        <tr><td><b>AutoGen / AG2</b></td><td>Good for agent chat; weaker deterministic workflows.</td></tr>
+        <tr><td><b>Claude Agent SDK</b></td><td>Strong tool use, but ties orchestration to one vendor. Usable inside a node.</td></tr>
+        <tr><td><b>Temporal</b></td><td>Add in Phase 2 if jobs need multi-day durability.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>08</span></div>
+</section>
+
+<!-- ============ 9. AGENTS ============ -->
+<section class="page">
+  <div class="eyebrow">07 — Agent roster</div>
+  <h2>Who does what, and how the<br>system <em>gets better</em> every week</h2>
+  <table>
+    <tr><th>Agent</th><th>Input</th><th>Tools</th><th>Output</th><th>Model tier</th></tr>
+    <tr><td><b>Cartographer</b></td><td>Repo snapshot</td><td>tree-sitter, dependency parsers</td><td>Code map, entry points, data flows</td><td class="mono">fast</td></tr>
+    <tr><td><b>Security</b></td><td>Code map</td><td>Semgrep, Gitleaks, OSV-Scanner, Trivy</td><td>Candidate vulnerabilities with evidence</td><td class="mono">strong</td></tr>
+    <tr><td><b>Reliability</b></td><td>Code map</td><td>Type checkers, linters, existing tests</td><td>Candidate bugs, untested critical paths</td><td class="mono">mid</td></tr>
+    <tr><td><b>Reproducer</b></td><td>Candidate</td><td>pytest, Vitest, Playwright in sandbox</td><td>A test that fails because of the bug</td><td class="mono">strong</td></tr>
+    <tr><td><b>Fixer</b></td><td>Finding + failing test</td><td>Code editing, sandbox</td><td>Minimal diff</td><td class="mono">strong</td></tr>
+    <tr><td><b>Referee</b></td><td>Diff + tests</td><td>Sandbox, full test suite</td><td>Verified / rejected, with reason</td><td class="mono">deterministic + mid</td></tr>
+    <tr><td><b>Reporter</b></td><td>Verified findings</td><td>Compliance map, templates</td><td>Report in client's language</td><td class="mono">mid</td></tr>
+  </table>
+  <h3>The self-improvement loop</h3>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin-top:3mm">
+    <div class="node"><b>1 · Record</b><span>every finding, fix, test, verdict</span></div>
+    <div class="node"><b>2 · Label</b><span>Referee result + human decision</span></div>
+    <div class="node"><b>3 · Evaluate</b><span>nightly benchmark of seeded bugs</span></div>
+    <div class="node"><b>4 · Improve</b><span>new prompts, rules, few-shot examples</span></div>
+    <div class="node em"><b>5 · Promote</b><span>only if benchmark score rises</span></div>
+  </div>
+  <p style="font-size:8.8pt;margin-top:4mm">The system learns from outcomes, not from opinions: a rule or prompt change is promoted only if it finds more seeded bugs with fewer false alarms on a fixed benchmark. Successful fix patterns become new deterministic Semgrep rules, which lowers model cost over time. Client code is never used for training without written opt-in.</p>
+  <div class="note">Cost guardrail: deterministic tools run first and are free. Models only see the code regions those tools and the Cartographer flag, which keeps per-audit cost predictable (NFR-13).</div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>09</span></div>
+</section>
+
+<!-- ============ 10. STACK ============ -->
+<section class="page">
+  <div class="eyebrow">08 — Tech stack</div>
+  <h2>React. Python. MongoDB.<br><em>And what surrounds them.</em></h2>
+  <table>
+    <tr><th style="width:32mm">Layer</th><th>Choice</th><th>Reason</th></tr>
+    <tr><td>Frontend</td><td><b>React 19 + TypeScript, Vite</b>, TanStack Router &amp; Query</td><td>Fast builds, typed routes, cached server state.</td></tr>
+    <tr><td>Marketing site</td><td><b>Next.js</b> (React), statically generated</td><td>SEO in 8 languages; same React components.</td></tr>
+    <tr><td>UI primitives</td><td><b>Radix UI</b> + own design tokens (no default theme)</td><td>Accessible behaviour without a generic look.</td></tr>
+    <tr><td>Styling</td><td><b>Tailwind CSS v4</b> driven by tokens in §10–11</td><td>Consistent spacing and colour, enforced in code.</td></tr>
+    <tr><td>Motion / 3D</td><td><b>Motion</b> (Framer), <b>React Three Fiber</b> for the hero seal</td><td>Interactive 3D only on the marketing site; product UI stays fast.</td></tr>
+    <tr><td>i18n</td><td><b>FormatJS / react-intl</b></td><td>ICU messages, right-to-left support.</td></tr>
+    <tr><td>API</td><td><b>Python 3.12, FastAPI</b>, Pydantic v2</td><td>Async, typed, auto-generated OpenAPI docs.</td></tr>
+    <tr><td>Database</td><td><b>MongoDB Atlas</b> (multi-region clusters, Queryable Encryption)</td><td>Flexible findings documents; regional clusters for data residency.</td></tr>
+    <tr><td>ODM</td><td><b>Beanie</b> (async, Pydantic-based)</td><td>Same models in API and agents.</td></tr>
+    <tr><td>Billing integrity</td><td>MongoDB multi-document <b>transactions</b> + append-only ledger collection</td><td>Keeps money records exact while staying on Mongo, as you asked.</td></tr>
+    <tr><td>Agents</td><td><b>LangGraph</b> + <code>langgraph-checkpoint-mongodb</code></td><td>See §06.</td></tr>
+    <tr><td>Model gateway</td><td><b>LiteLLM</b> proxy</td><td>One interface to all providers; spend limits per tenant.</td></tr>
+    <tr><td>Job queue</td><td><b>Redis + Celery</b> (or Dramatiq)</td><td>Distributes audits to workers.</td></tr>
+    <tr><td>Sandboxes</td><td><b>gVisor</b> on Kubernetes; E2B as managed fallback</td><td>Strong isolation for untrusted client code.</td></tr>
+    <tr><td>Realtime</td><td>WebSockets (FastAPI) + Redis pub/sub</td><td>Live agent progress on screen.</td></tr>
+    <tr><td>Auth</td><td><b>WorkOS</b> or Clerk: SSO, SAML, SCIM</td><td>Agencies and enterprises expect SSO.</td></tr>
+    <tr><td>Payments</td><td><b>Stripe</b> + Stripe Tax; Razorpay for India</td><td>Global cards, VAT/GST, local methods.</td></tr>
+    <tr><td>Observability</td><td>OpenTelemetry, Grafana, Sentry; <b>Langfuse</b> for LLM traces</td><td>Trace every agent step and its cost.</td></tr>
+    <tr><td>Infrastructure</td><td>AWS (eu-central-1, us-east-1, ap-south-1), Terraform, GitHub Actions</td><td>Three residency regions from day one.</td></tr>
+  </table>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>10</span></div>
+</section>
+
+<!-- ============ 11. DATA ============ -->
+<section class="page">
+  <div class="eyebrow">09 — Data model &amp; API</div>
+  <h2>MongoDB <em>collections</em></h2>
+  <table>
+    <tr><th>Collection</th><th>Key fields</th><th>Indexes / notes</th></tr>
+    <tr><td class="mono">tenants</td><td>name, type (agency/direct), region, plan, branding{logo,colors,domain}</td><td>region decides which cluster stores the data</td></tr>
+    <tr><td class="mono">users</td><td>tenant_id, email, role, locale, sso_id</td><td>unique (tenant_id, email)</td></tr>
+    <tr><td class="mono">clients</td><td>tenant_id, name, contact, white_label</td><td>an agency's end customers</td></tr>
+    <tr><td class="mono">projects</td><td>client_id, repo{provider,url,branch}, schedule</td><td>(tenant_id, client_id)</td></tr>
+    <tr><td class="mono">audits</td><td>project_id, commit_sha, status, agent_steps[], cost, started/finished</td><td>(project_id, created_at desc)</td></tr>
+    <tr><td class="mono">findings</td><td>audit_id, severity, category, file, lines, evidence, repro_test, fix_diff, verdict, mappings[]</td><td>(audit_id, severity); text index on title</td></tr>
+    <tr><td class="mono">reviews</td><td>finding_id, reviewer_id, decision, note, signed_at</td><td>immutable once signed</td></tr>
+    <tr><td class="mono">certificates</td><td>project_id, audit_id, public_slug, status, expires_at, signature</td><td>unique public_slug</td></tr>
+    <tr><td class="mono">ledger</td><td>tenant_id, type, amount_minor, currency, ref</td><td>append-only, written in transactions</td></tr>
+    <tr><td class="mono">checkpoints</td><td>LangGraph thread state</td><td>managed by the checkpointer; TTL 30 days</td></tr>
+    <tr><td class="mono">eval_runs</td><td>prompt_version, benchmark, precision, recall, cost</td><td>drives the self-improvement loop</td></tr>
+  </table>
+  <h3>Core API (REST, versioned <code>/v1</code>)</h3>
+  <table style="font-family:var(--mono);font-size:7.8pt">
+    <tr><td>POST /projects</td><td>connect a repository</td><td>POST /audits</td><td>start an audit</td></tr>
+    <tr><td>GET /audits/{id}</td><td>status and agent steps</td><td>WS /audits/{id}/stream</td><td>live progress</td></tr>
+    <tr><td>GET /audits/{id}/findings</td><td>filter by severity</td><td>POST /findings/{id}/pr</td><td>open fix pull request</td></tr>
+    <tr><td>POST /findings/{id}/review</td><td>human decision</td><td>POST /certificates</td><td>issue certificate</td></tr>
+    <tr><td>GET /verify/{slug}</td><td>public, no auth</td><td>POST /webhooks/git</td><td>push and PR events</td></tr>
+  </table>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>11</span></div>
+</section>
+
+<!-- ============ 12. COLOUR ============ -->
+<section class="page">
+  <div class="eyebrow">10 — Design system · colour</div>
+  <h2>Ink, paper and one <em>ember.</em></h2>
+  <p class="lead">No violet-to-blue gradients, no glassmorphism, no default Tailwind palette. The palette borrows from print and signage: warm near-black ink, bone paper, and a single ember accent reserved for action and the brand seal. Severity colours are tuned to stay readable on the dark product surface.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:6mm 0 3mm">
+    <div class="sw" style="background:#0C0E0D;color:#F4F1EA">Ink<br>#0C0E0D</div>
+    <div class="sw" style="background:#15181A;color:#F4F1EA">Surface<br>#15181A</div>
+    <div class="sw" style="background:#F4F1EA;color:#0C0E0D;box-shadow:inset 0 0 0 .5pt #D6D0C2">Paper<br>#F4F1EA</div>
+    <div class="sw" style="background:#FF5A1F;color:#0C0E0D">Ember<br>#FF5A1F</div>
+    <div class="sw" style="background:#2FD08A;color:#0C0E0D">Verified<br>#2FD08A</div>
+    <div class="sw" style="background:#FF5D6C;color:#0C0E0D">Critical<br>#FF5D6C</div>
+    <div class="sw" style="background:#F5B82E;color:#0C0E0D">Medium<br>#F5B82E</div>
+    <div class="sw" style="background:#7FB2FF;color:#0C0E0D">Info<br>#7FB2FF</div>
+  </div>
+  <h3>Measured contrast (WCAG 2.2; AA needs 4.5:1 for text)</h3>
+  <table>
+    <tr><th>Foreground</th><th>Background</th><th>Ratio</th><th>Result</th><th>Use</th></tr>
+    <tr><td>Paper #F4F1EA</td><td>Ink #0C0E0D</td><td class="mono">17.17 : 1</td><td>AAA</td><td>Body text, dark UI</td></tr>
+    <tr><td>Muted #A3ABA7</td><td>Ink</td><td class="mono">8.25 : 1</td><td>AAA</td><td>Secondary text</td></tr>
+    <tr><td>Ember #FF5A1F</td><td>Ink</td><td class="mono">6.21 : 1</td><td>AA</td><td>Links, accents</td></tr>
+    <tr><td>Ink</td><td>Ember</td><td class="mono">6.21 : 1</td><td>AA</td><td>Primary button label</td></tr>
+    <tr><td>Verified #2FD08A</td><td>Ink</td><td class="mono">9.69 : 1</td><td>AAA</td><td>Pass states</td></tr>
+    <tr><td>Critical #FF5D6C</td><td>Ink</td><td class="mono">6.49 : 1</td><td>AA</td><td>Critical findings</td></tr>
+    <tr><td>Medium #F5B82E</td><td>Ink</td><td class="mono">10.86 : 1</td><td>AAA</td><td>Medium findings</td></tr>
+    <tr><td>Info #7FB2FF</td><td>Ink</td><td class="mono">8.96 : 1</td><td>AAA</td><td>Info, links in code</td></tr>
+    <tr><td>Ink</td><td>Paper</td><td class="mono">17.17 : 1</td><td>AAA</td><td>Reports, marketing</td></tr>
+    <tr><td>Ember-deep #B23A0C</td><td>Paper</td><td class="mono">5.31 : 1</td><td>AA</td><td>Accent text on light</td></tr>
+    <tr><td>Muted-p #5A615E</td><td>Paper</td><td class="mono">5.63 : 1</td><td>AA</td><td>Captions on light</td></tr>
+  </table>
+  <p style="font-size:8.6pt">Rule: severity is never shown by colour alone. Each badge also carries a text label, so colour-blind users and greyscale prints read the same.</p>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>12</span></div>
+</section>
+
+<!-- ============ 13. TYPE / SPACE / MOTION ============ -->
+<section class="page">
+  <div class="eyebrow">11 — Design system · type, space, motion</div>
+  <h2>Three typefaces, each<br>with <em>one job.</em></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;margin:4mm 0 6mm">
+    <div class="card"><div style="font:400 30pt/1 var(--serif)">Aa</div><h4 style="margin-top:3mm">Instrument Serif</h4><p>Display and headlines only. Gives an editorial, trustworthy tone that generic AI-made sites lack.</p></div>
+    <div class="card"><div style="font:500 30pt/1 var(--sans)">Aa</div><h4 style="margin-top:3mm">Geist</h4><p>All interface and body text. Clear at small sizes, wide language coverage. Noto Sans Arabic / JP fill other scripts.</p></div>
+    <div class="card"><div style="font:500 26pt/1 var(--mono)">{a}</div><h4 style="margin-top:3mm">JetBrains Mono</h4><p>Code, file paths, IDs, labels. Tells users "this is exact data".</p></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Type scale (ratio 1.25)</h3>
+      <table>
+        <tr><th>Token</th><th>Size / line</th><th>Use</th></tr>
+        <tr><td class="mono">display</td><td>64 / 68</td><td>Hero headline</td></tr>
+        <tr><td class="mono">h1</td><td>40 / 44</td><td>Page titles</td></tr>
+        <tr><td class="mono">h2</td><td>28 / 34</td><td>Sections</td></tr>
+        <tr><td class="mono">body</td><td>15 / 24</td><td>Paragraphs</td></tr>
+        <tr><td class="mono">ui</td><td>13 / 20</td><td>Tables, controls</td></tr>
+        <tr><td class="mono">label</td><td>11 / 16, +8% tracking</td><td>Mono captions</td></tr>
+      </table>
+      <h3>Spacing (4 px base)</h3>
+      <div style="display:flex;align-items:flex-end;gap:2mm;margin-top:2mm">
+        <div style="width:1mm;height:1mm;background:var(--ember)"></div><div style="width:2mm;height:2mm;background:var(--ember)"></div><div style="width:3mm;height:3mm;background:var(--ember)"></div><div style="width:4mm;height:4mm;background:var(--ember)"></div><div style="width:6mm;height:6mm;background:var(--ember)"></div><div style="width:8mm;height:8mm;background:var(--ember)"></div><div style="width:12mm;height:12mm;background:var(--ember)"></div><div style="width:16mm;height:16mm;background:var(--ember)"></div>
+      </div>
+      <p class="mono" style="font-size:7pt;margin-top:1.5mm">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px — no other values allowed</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Interaction &amp; hover rules</h3>
+      <ul class="clean" style="font-size:8.4pt">
+        <li><b>Buttons:</b> hover lifts 1 px and brightens 6%; press sinks back. 120 ms, ease-out.</li>
+        <li><b>Rows:</b> hover shows a 2 px ember bar on the left and reveals row actions. No colour flood.</li>
+        <li><b>Cards:</b> border shifts from line to line-strong; no drop-shadow jumps.</li>
+        <li><b>Focus:</b> 2 px ember outline with 2 px offset, always visible on keyboard focus.</li>
+        <li><b>Live agents:</b> one soft pulse per status change, never a constant spinner.</li>
+        <li><b>3D seal:</b> follows the cursor within ±8°, settles with a spring. Disabled under reduced-motion.</li>
+        <li><b>Radius:</b> 2 px controls, 4 px panels, 8 px marketing cards. Sharp, not bubbly.</li>
+        <li><b>Grid:</b> 12 columns, 1200 px max, 24 px gutters; product uses an 8-column content area.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>13</span></div>
+</section>
+
+<!-- ============ 14. UI MARKETING ============ -->
+<section class="page">
+  <div class="eyebrow">12 — UI · Marketing site (attestra.dev)</div>
+  <h2 style="font-size:22pt">Homepage hero</h2>
+  <div class="screen" style="position:relative">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">attestra.dev</span></div>
+    <div style="height:118mm;position:relative;background:radial-gradient(70mm 70mm at 76% 48%,rgba(255,90,31,.18),transparent 70%),var(--ink)">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:4mm 7mm;font-size:7pt;color:var(--muted)">
+        <div class="logo" style="margin:0;color:var(--paper)"><div class="mark"></div>Attestra</div>
+        <div style="display:flex;gap:6mm"><span>Product</span><span>For agencies</span><span>Verify a certificate</span><span>Pricing</span><span>Docs</span></div>
+        <div style="display:flex;gap:2mm"><span class="btn sec">Sign in</span><span class="btn pri">Book a demo</span></div>
+      </div>
+      <div style="position:absolute;left:7mm;top:26mm;width:88mm">
+        <div class="eyebrow" style="font-size:6pt">Independent verification for AI-built software</div>
+        <div style="font:400 27pt/1.02 var(--serif)">Ship AI-built apps<br>your clients can <em style="color:var(--ember)">trust.</em></div>
+        <p style="font-size:7.6pt;color:#d9d5cc;margin:4mm 0 5mm;max-width:78mm">Seven agents audit every repository, prove each bug with a failing test, fix it, and hand it to a human expert to sign. Your client gets a certificate they can check.</p>
+        <div style="display:flex;gap:2mm"><span class="btn pri">Audit a repo free →</span><span class="btn sec">See a sample report</span></div>
+        <div style="display:flex;gap:6mm;margin-top:7mm;font:500 6pt var(--mono);color:var(--muted)"><span><b style="color:var(--paper);font:400 13pt var(--serif)">412</b><br>agencies</span><span><b style="color:var(--paper);font:400 13pt var(--serif)">96.1%</b><br>fixes verified</span><span><b style="color:var(--paper);font:400 13pt var(--serif)">14 min</b><br>median audit</span></div>
+      </div>
+      <div style="position:absolute;right:-6mm;top:4mm;transform:scale(.82)" class="iso"><div class="stack"><div class="plate p1"></div><div class="plate p2"></div><div class="plate p3"></div><div class="plate p4"></div></div></div>
+    </div>
+  </div>
+    <div class="anno" style="left:150mm;top:78mm"><b>1</b></div>
+  <div class="anno" style="left:14mm;top:126mm"><b>2</b></div>
+  <div class="anno" style="left:14mm;top:144mm"><b>3</b></div>
+  <div class="legend">
+    <div><b>1</b><span><b>3D seal</b> (React Three Fiber): four layers — dependencies, logic, vulnerabilities, verified seal. Rotates gently with the cursor; static image on mobile and reduced-motion.</span></div>
+    <div><b>2</b><span><b>Primary action</b> "Audit a repo free" — ember button, the only ember element above the fold besides the seal.</span></div>
+    <div><b>3</b><span><b>Proof numbers</b> shown only once real (placeholders here). Never invented.</span></div>
+    <div><span style="padding-left:6mm"><b>Page sections below the hero:</b> how it works (7 agents), sample report, "Verify a certificate" search, agency partner programme, compliance mapping, pricing, FAQ, footer with region selector.</span></div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>14 · FR-09 FR-10</span></div>
+</section>
+
+<!-- ============ 15. UI DASHBOARD ============ -->
+<section class="page">
+  <div class="eyebrow">13 — UI · Agency dashboard</div>
+  <h2 style="font-size:22pt">Portfolio overview</h2>
+  <div class="screen">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">app.attestra.dev/northwind</span></div>
+    <div class="app" style="height:112mm">
+      <div class="side">
+        <div class="logo"><div class="mark"></div>Attestra</div>
+        <div style="background:var(--surf);border:.5pt solid var(--line);padding:1.8mm 2mm;border-radius:2px;margin-bottom:4mm">Northwind Studio <span class="mut">▾</span></div>
+        <div class="nav">
+          <a class="on">Overview</a><a>Clients <span class="mono">18</span></a><a>Audits</a><a>Findings <span class="mono">43</span></a><a>Certificates</a>
+          <div class="sec">Agency</div><a>Review queue <span class="mono" style="color:var(--ember)">7</span></a><a>White-label</a><a>Team</a><a>Billing</a>
+        </div>
+      </div>
+      <div class="main">
+        <div class="topbar"><h5>Good morning, Priya</h5><div style="display:flex;gap:2mm"><span class="btn sec">⌘K Search</span><span class="btn pri">+ New audit</span></div></div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Projects certified</div><div class="v">31 / 38</div><div class="d">+4 this month</div></div>
+          <div class="kpi"><div class="l">Open critical</div><div class="v" style="color:var(--crit)">3</div><div class="d" style="color:var(--muted)">2 fixes ready</div></div>
+          <div class="kpi"><div class="l">Verified fixes</div><div class="v">214</div><div class="d">96% pass referee</div></div>
+          <div class="kpi"><div class="l">Credits left</div><div class="v">62</div><div class="d" style="color:var(--muted)">renews 1 Jan</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:3mm">
+          <div class="panel">
+            <div class="ph">Clients needing attention<span>sorted by risk</span></div>
+            <div class="row h"><span>Project</span><span>Status</span><span>Risk</span><span>Coverage</span></div>
+            <div class="row"><span>Helio Pay · checkout-api</span><span class="sev s-c">Critical</span><span class="mono">87</span><div class="bar"><b style="width:41%;background:var(--crit)"></b></div></div>
+            <div class="row" style="box-shadow:inset 1.2pt 0 0 var(--ember);background:var(--surf2);padding-left:1.5mm"><span>Oakline CRM · web</span><span class="sev s-h">High</span><span class="mono">64</span><div class="bar"><b style="width:58%;background:var(--ember)"></b></div></div>
+            <div class="row"><span>Medly · patient-portal</span><span class="sev s-m">Medium</span><span class="mono">38</span><div class="bar"><b style="width:72%;background:var(--amber)"></b></div></div>
+            <div class="row"><span>Kitebase · admin</span><span class="sev s-ok">Certified</span><span class="mono">9</span><div class="bar"><b style="width:94%"></b></div></div>
+            <div class="row"><span>Tannery · shop</span><span class="sev s-ok">Certified</span><span class="mono">12</span><div class="bar"><b style="width:89%"></b></div></div>
+            <div class="row"><span>Lumen Labs · api</span><span class="sev s-m">Medium</span><span class="mono">33</span><div class="bar"><b style="width:66%;background:var(--amber)"></b></div></div>
+          </div>
+          <div class="panel">
+            <div class="ph">Findings by category<span>30 days</span></div>
+            <div style="display:grid;gap:2.2mm;font-size:6.8pt">
+              <div>Exposed secrets <span class="mono mut" style="float:right">18</span><div class="bar" style="margin-top:.8mm"><b style="width:90%;background:var(--crit)"></b></div></div>
+              <div>Broken access control <span class="mono mut" style="float:right">14</span><div class="bar" style="margin-top:.8mm"><b style="width:70%;background:var(--ember)"></b></div></div>
+              <div>Injection <span class="mono mut" style="float:right">9</span><div class="bar" style="margin-top:.8mm"><b style="width:45%;background:var(--ember)"></b></div></div>
+              <div>Vulnerable dependencies <span class="mono mut" style="float:right">22</span><div class="bar" style="margin-top:.8mm"><b style="width:100%;background:var(--amber)"></b></div></div>
+              <div>Missing tests on payments <span class="mono mut" style="float:right">7</span><div class="bar" style="margin-top:.8mm"><b style="width:35%;background:var(--info)"></b></div></div>
+            </div>
+            <div style="margin-top:4mm;padding-top:3mm;border-top:.5pt solid var(--line);font-size:6.6pt;color:var(--muted)">Most common source this month: <span style="color:var(--paper)">API keys committed in .env.example</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <div class="anno" style="left:14mm;top:67mm"><b>1</b></div>
+  <div class="anno" style="left:14mm;top:126mm"><b>2</b></div>
+  <div class="anno" style="left:60mm;top:120mm"><b>3</b></div>
+  <div class="anno" style="left:112mm;top:101mm"><b>4</b></div>
+  <div class="legend">
+    <div><b>1</b><span><b>Workspace switcher</b> — agencies with several brands switch tenants here (FR-10).</span></div>
+    <div><b>2</b><span><b>Review queue badge</b> in ember: the only count that demands action.</span></div>
+    <div><b>3</b><span><b>Row hover</b> (Oakline shown hovered): ember left bar, actions appear — "Open", "Re-audit", "Share report".</span></div>
+    <div><b>4</b><span><b>Risk score</b> 0–100 = severity × exploitability × exposure; explained on hover.</span></div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>15 · FR-02 FR-10 FR-12</span></div>
+</section>
+
+<!-- ============ 16. UI LIVE AUDIT ============ -->
+<section class="page">
+  <div class="eyebrow">14 — UI · Live audit</div>
+  <h2 style="font-size:22pt">Watching the agents work</h2>
+  <div class="screen">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">app.attestra.dev/northwind/audits/a_8f21</span></div>
+    <div class="main" style="height:108mm;padding:5mm 6mm">
+      <div class="topbar"><div><div class="mono mut" style="font-size:6pt">HELIO PAY · checkout-api · main @ 3c9e1d2</div><h5>Audit in progress · 6 min 12 s</h5></div><div style="display:flex;gap:2mm"><span class="btn sec">Pause</span><span class="btn sec">View logs</span></div></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1.8mm;margin-bottom:4mm">
+        <div class="kpi" style="padding:2mm"><div class="l">01 Cartographer</div><div class="sev s-ok" style="margin-top:1.5mm">Done</div><div class="mono mut" style="font-size:5.6pt;margin-top:1.2mm">412 files</div></div>
+        <div class="kpi" style="padding:2mm"><div class="l">02 Security</div><div class="sev s-ok" style="margin-top:1.5mm">Done</div><div class="mono mut" style="font-size:5.6pt;margin-top:1.2mm">11 candidates</div></div>
+        <div class="kpi" style="padding:2mm"><div class="l">03 Reliability</div><div class="sev s-ok" style="margin-top:1.5mm">Done</div><div class="mono mut" style="font-size:5.6pt;margin-top:1.2mm">6 candidates</div></div>
+        <div class="kpi" style="padding:2mm;border-color:var(--ember);box-shadow:0 0 0 .5pt var(--ember),0 0 6mm rgba(255,90,31,.2)"><div class="l" style="color:var(--paper)">04 Reproducer</div><div class="sev s-h" style="margin-top:1.5mm">Running</div><div class="mono mut" style="font-size:5.6pt;margin-top:1.2mm">9 / 17 tests</div></div>
+        <div class="kpi" style="padding:2mm"><div class="l">05 Fixer</div><div class="sev s-h" style="margin-top:1.5mm">Running</div><div class="mono mut" style="font-size:5.6pt;margin-top:1.2mm">4 diffs</div></div>
+        <div class="kpi" style="padding:2mm"><div class="l">06 Referee</div><div class="mono mut" style="margin-top:1.5mm;font-size:6pt">Queued</div></div>
+        <div class="kpi" style="padding:2mm"><div class="l">07 Reporter</div><div class="mono mut" style="margin-top:1.5mm;font-size:6pt">Waiting</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:3mm">
+        <div class="panel" style="font-family:var(--mono);font-size:6.3pt;line-height:1.75">
+          <div class="ph" style="font-family:var(--sans)">Activity<span>live</span></div>
+          <div><span class="mut">06:11</span> <span style="color:var(--info)">reproducer</span> wrote test_refund_requires_owner.py</div>
+          <div><span class="mut">06:09</span> <span style="color:var(--info)">reproducer</span> <span style="color:var(--crit)">FAIL as expected</span> — any user can refund any order</div>
+          <div><span class="mut">06:02</span> <span style="color:var(--info)">fixer</span> drafted diff for routes/refunds.py (+6 −1)</div>
+          <div><span class="mut">05:48</span> <span style="color:var(--info)">security</span> Stripe secret key in config/.env.example:3</div>
+          <div><span class="mut">05:40</span> <span style="color:var(--info)">security</span> SQL built from user input in reports/export.py:58</div>
+          <div><span class="mut">04:15</span> <span style="color:var(--info)">reliability</span> no tests cover currency rounding</div>
+          <div><span class="mut">02:03</span> <span style="color:var(--info)">cartographer</span> 3 entry points, 41 routes, 2 payment flows</div>
+          <div style="color:var(--verify)"><span class="mut">01:30</span> referee rejected 2 unproven candidates (false positives)</div>
+        </div>
+        <div class="panel">
+          <div class="ph">Found so far<span>17 candidates</span></div>
+          <div class="row" style="grid-template-columns:1fr auto"><span>Refund without ownership check</span><span class="sev s-c">Critical</span></div>
+          <div class="row" style="grid-template-columns:1fr auto"><span>Live Stripe key in repo</span><span class="sev s-c">Critical</span></div>
+          <div class="row" style="grid-template-columns:1fr auto"><span>SQL injection in CSV export</span><span class="sev s-h">High</span></div>
+          <div class="row" style="grid-template-columns:1fr auto"><span>JWT never expires</span><span class="sev s-h">High</span></div>
+          <div class="row" style="grid-template-columns:1fr auto"><span>lodash 4.17.15 (prototype pollution)</span><span class="sev s-m">Medium</span></div>
+          <div style="margin-top:3mm;font:500 6pt var(--mono);color:var(--muted)">Model spend so far: $1.84 of $6.00 cap</div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <div class="anno" style="left:14mm;top:76mm"><b>1</b></div>
+  <div class="anno" style="left:14mm;top:96mm"><b>2</b></div>
+  <div class="anno" style="left:14mm;top:143mm"><b>3</b></div>
+  <div class="anno" style="left:192mm;top:144mm"><b>4</b></div>
+  <div class="legend">
+    <div><b>1</b><span><b>Agent pipeline</b>: the active agent glows ember; completed agents turn verified green. Status updates over WebSocket.</span></div>
+    <div><b>2</b><span><b>Activity log</b> in mono, plain language, each line linked to the exact file and line.</span></div>
+    <div><b>3</b><span><b>Referee transparency</b>: rejected false positives are shown, which builds trust.</span></div>
+    <div><b>4</b><span><b>Spend meter</b> per audit, capped by plan (NFR-13).</span></div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>16 · FR-02 FR-03 FR-04</span></div>
+</section>
+
+<!-- ============ 17. UI FINDING ============ -->
+<section class="page">
+  <div class="eyebrow">15 — UI · Finding detail</div>
+  <h2 style="font-size:22pt">One finding, proven and fixed</h2>
+  <div class="screen">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">app.attestra.dev/northwind/findings/F-0412</span></div>
+    <div class="main" style="height:110mm;padding:5mm 6mm">
+      <div class="topbar"><div><div style="display:flex;gap:1.5mm;align-items:center"><span class="sev s-c">Critical</span><span class="sev s-ok">Fix verified</span><span class="mono mut" style="font-size:6pt">F-0412 · OWASP A01 · ASVS 4.0 V4.2.1 · GDPR Art. 32</span></div><h5 style="margin-top:1.5mm">Any logged-in user can refund any order</h5></div>
+      <div style="display:flex;gap:2mm"><span class="btn sec">Reject</span><span class="btn sec">Edit</span><span class="btn pri">Approve &amp; open PR</span></div></div>
+      <div style="display:grid;grid-template-columns:1fr 54mm;gap:3mm">
+        <div>
+          <div class="panel" style="margin-bottom:3mm;font-size:7pt;line-height:1.55"><div class="ph">In plain language</div>The refund endpoint checks that the user is logged in, but not that the order belongs to them. An attacker can loop through order numbers and refund every customer's purchase to their own card.</div>
+          <div class="panel" style="padding:0;overflow:hidden">
+            <div class="ph" style="padding:2.5mm 3mm 0">routes/refunds.py <span>+6 −1 · proposed by Fixer</span></div>
+            <div class="diff" style="font:500 6.3pt/1.8 var(--mono);margin-top:1.5mm">
+              <div style="padding:0 3mm;color:var(--muted)">  41  @router.post("/orders/{order_id}/refund")</div>
+              <div style="padding:0 3mm;color:var(--muted)">  42  async def refund(order_id: str, user=Depends(current_user)):</div>
+              <div style="padding:0 3mm;color:var(--muted)">  43      order = await Order.get(order_id)</div>
+              <div style="padding:0 3mm;background:rgba(255,93,108,.12);color:#ffb3ba">− 44      return await stripe_refund(order)</div>
+              <div style="padding:0 3mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 44      if order is None or order.owner_id != user.id:</div>
+              <div style="padding:0 3mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 45          raise HTTPException(status_code=404)</div>
+              <div style="padding:0 3mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 46      if order.refunded:</div>
+              <div style="padding:0 3mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 47          raise HTTPException(status_code=409)</div>
+              <div style="padding:0 3mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 48      audit_log.info("refund", order=order.id, by=user.id)</div>
+              <div style="padding:0 3mm 2mm;background:rgba(47,208,138,.12);color:#9ef0c9">+ 49      return await stripe_refund(order)</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:3mm"><div class="ph">Proof</div>
+            <div style="font:500 6.2pt/1.9 var(--mono)">
+              <div>test_refund_requires_owner</div>
+              <div>before fix <span style="float:right;color:var(--crit)">FAIL</span></div>
+              <div>after fix <span style="float:right;color:var(--verify)">PASS</span></div>
+              <div style="border-top:.5pt solid var(--line);margin-top:1mm;padding-top:1mm">existing suite 212/212 <span style="float:right;color:var(--verify)">PASS</span></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom:3mm"><div class="ph">Risk</div>
+            <div style="font-size:6.6pt;line-height:1.8">Exploitability <span class="mono" style="float:right">High</span><br>Exposure <span class="mono" style="float:right">Internet</span><br>Data touched <span class="mono" style="float:right">Payments</span></div>
+          </div>
+          <div class="panel"><div class="ph">Reviewer</div>
+            <div style="display:flex;gap:2mm;align-items:center;font-size:6.6pt"><div style="width:6mm;height:6mm;border-radius:50%;background:var(--surf2);border:.5pt solid var(--line2);display:grid;place-items:center;font:600 6pt var(--mono)">MR</div><div>Marco R.<br><span class="mut">Lead · awaiting decision</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <div class="anno" style="left:14mm;top:56mm"><b>1</b></div>
+  <div class="anno" style="left:14mm;top:75mm"><b>2</b></div>
+  <div class="anno" style="left:192mm;top:75mm"><b>3</b></div>
+  <div class="anno" style="left:192mm;top:58mm"><b>4</b></div>
+  <div class="legend">
+    <div><b>1</b><span><b>Badges</b> carry text, not just colour; compliance mappings are listed beside them (FR-11).</span></div>
+    <div><b>2</b><span><b>Plain-language summary first</b>, code second, so a client can read the same page.</span></div>
+    <div><b>3</b><span><b>Proof panel</b>: before/after test results. No proof means no "verified" badge (FR-05).</span></div>
+    <div><b>4</b><span><b>Approve &amp; open PR</b> is the single primary action; human decision is logged (FR-07, NFR-11).</span></div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>17 · FR-04 FR-05 FR-06 FR-07</span></div>
+</section>
+
+<!-- ============ 18. UI CERTIFICATE ============ -->
+<section class="page">
+  <div class="eyebrow">16 — UI · Certificate &amp; white-label report</div>
+  <h2 style="font-size:22pt">What the end client sees</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm">
+    <div style="background:#FBF9F4;border:.6pt solid var(--rule);border-radius:4px;padding:8mm 7mm;box-shadow:0 20px 40px -22px rgba(12,14,13,.45);height:150mm;position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font:700 9pt var(--sans);letter-spacing:-.01em">northwind<span style="color:var(--ember-deep)">.</span></div><div class="kicker">Security certificate</div></div>
+      <div style="font:400 22pt/1.05 var(--serif);margin-top:12mm">Helio Pay<br><em style="color:var(--ember-deep)">checkout-api</em></div>
+      <div class="kicker" style="margin-top:3mm">Commit 7a1f0c4 · audited 06 Dec 2026</div>
+      <div style="margin:9mm 0;display:flex;align-items:center;gap:4mm">
+        <div style="width:22mm;height:22mm;border-radius:50%;border:1.2pt solid var(--verify-deep);display:grid;place-items:center;position:relative"><div style="width:9mm;height:9mm;border:1.2pt solid var(--ink);transform:rotate(45deg);display:grid;place-items:center"><div style="width:3.6mm;height:3.6mm;background:var(--ember)"></div></div></div>
+        <div><div style="font:600 11pt var(--sans);color:var(--verify-deep)">Verified — no open critical or high issues</div><div style="font-size:8pt;color:var(--muted-p)">17 issues found · 17 resolved · 212 tests passing</div></div>
+      </div>
+      <table style="font-size:7.8pt"><tr><td>OWASP Top 10 (2021)</td><td class="mono" style="color:var(--verify-deep)">Pass</td></tr><tr><td>ASVS Level 1</td><td class="mono" style="color:var(--verify-deep)">Pass</td></tr><tr><td>GDPR Art. 32 technical measures</td><td class="mono" style="color:var(--verify-deep)">Evidence attached</td></tr></table>
+      <div style="position:absolute;left:7mm;right:7mm;bottom:8mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:7pt">
+        <div><div style="font:italic 400 13pt var(--serif)">Marco Ribeiro</div><div class="kicker">Reviewer · signed 07 Dec 2026</div></div>
+        <div style="text-align:right"><div class="kicker">Verify at</div><div class="mono" style="font-size:7pt">verify.attestra.dev/hp-7a1f</div><div class="kicker" style="margin-top:1mm">Valid until 07 Mar 2027</div></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Public verification page</h3>
+      <div class="screen" style="margin-bottom:5mm">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">verify.attestra.dev/hp-7a1f</span></div>
+        <div style="padding:6mm 5mm;font-size:7pt">
+          <div class="sev s-ok">Valid certificate</div>
+          <div style="font:400 15pt var(--serif);margin:2.5mm 0 1mm">Helio Pay · checkout-api</div>
+          <div class="mut">Issued by Northwind Studio, verified by Attestra</div>
+          <div style="border-top:.5pt solid var(--line);margin-top:4mm;padding-top:3mm;display:grid;grid-template-columns:1fr 1fr;gap:2mm;font-family:var(--mono);font-size:6.2pt"><span class="mut">Commit</span><span>7a1f0c4</span><span class="mut">Signed by</span><span>M. Ribeiro</span><span class="mut">Expires</span><span>07 Mar 2027</span><span class="mut">Monitoring</span><span style="color:var(--verify)">Active</span></div>
+        </div>
+      </div>
+      <h3>Embeddable badge</h3>
+      <div style="display:inline-flex;align-items:center;gap:2mm;background:var(--ink);color:var(--paper);padding:2mm 3.5mm;border-radius:2px;font:600 7.5pt var(--sans)"><div class="mark" style="width:3.6mm;height:3.6mm"></div>Attestra verified <span style="color:var(--verify);font-family:var(--mono);font-size:6.5pt">● valid</span></div>
+      <ul class="clean" style="font-size:8.2pt;margin-top:5mm">
+        <li>White-label: agency logo and colours on the report; Attestra seal stays for independence.</li>
+        <li>Badge turns grey automatically when monitoring finds a new critical issue (FR-09).</li>
+        <li>Report is available in the client's language (EN, DE, FR, ES, AR, JA at launch of Wave 2).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>18 · FR-08 FR-09 FR-10</span></div>
+</section>
+
+<!-- ============ 19. GTM / PRICING / ROADMAP ============ -->
+<section class="page">
+  <div class="eyebrow">17 — Pricing, go-to-market, roadmap</div>
+  <h2>How it <em>makes money</em></h2>
+  <table>
+    <tr><th>Plan</th><th>Price (USD)</th><th>Includes</th></tr>
+    <tr><td><b>Free</b></td><td class="mono">$0</td><td>1 public repo audit / month; findings only, no fixes or certificate</td></tr>
+    <tr><td><b>Studio</b></td><td class="mono">$399 / mo</td><td>10 audit credits, verified fixes, 3 seats, white-label reports</td></tr>
+    <tr><td><b>Agency</b></td><td class="mono">$1,490 / mo</td><td>50 credits, certificates, monitoring for 25 projects, 15 seats, SSO</td></tr>
+    <tr><td><b>Enterprise</b></td><td class="mono">from $60k / yr</td><td>Self-hosted model option, dedicated region, custom compliance mapping, SLA</td></tr>
+    <tr><td><b>Add-on</b></td><td class="mono">$250–$900</td><td>Human-expert certificate per project (reviewer paid 50–60%)</td></tr>
+  </table>
+  <p style="font-size:8.4pt">Regional pricing: India and LatAm at about 55% of USD list for local agencies. Prices are hypotheses to test in interviews.</p>
+  <h3>Go-to-market</h3>
+  <ul class="clean" style="font-size:8.6pt">
+    <li><b>Founder-led sales</b> to 30 agencies in Wave-1 regions: free audit of one past project, show what they missed.</li>
+    <li><b>"State of AI-built code" report</b> every quarter from anonymised findings: press, SEO, credibility.</li>
+    <li><b>Partner programme:</b> agencies earn a listing in a public directory of "Attestra-verified agencies".</li>
+    <li><b>Integrations:</b> GitHub Marketplace, GitLab, and AI coding tools' plugin directories.</li>
+  </ul>
+  <h3>Roadmap</h3>
+  <table>
+    <tr><th>When</th><th>Milestone</th><th>Exit criteria</th></tr>
+    <tr><td class="mono">M0–M2</td><td>Manual audits with agent help for 10 paying agencies</td><td>$10k revenue; 50 labelled findings</td></tr>
+    <tr><td class="mono">M2–M5</td><td>MVP: Cartographer, Security, Reproducer, Referee; dashboard; GitHub app</td><td>False positives under 10%; audit under 20 min</td></tr>
+    <tr><td class="mono">M5–M8</td><td>Fixer + PRs, certificates, white-label, Stripe billing</td><td>40 paying agencies</td></tr>
+    <tr><td class="mono">M8–M12</td><td>Monitoring, compliance mapping, EU region, SOC 2 Type I</td><td>$50k monthly recurring revenue</td></tr>
+    <tr><td class="mono">M12–M24</td><td>Reviewer marketplace, API/CLI, Wave 2–3 languages, enterprise</td><td>Raise Series A on retention data</td></tr>
+  </table>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>19</span></div>
+</section>
+
+<!-- ============ 20. RISKS / KPIs / QUESTIONS ============ -->
+<section class="page">
+  <div class="eyebrow">18 — Risks, KPIs, open questions</div>
+  <h2>What could go wrong, and<br>what we <em>still need to decide</em></h2>
+  <table>
+    <tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr>
+    <tr><td>AI coding tools add built-in security review</td><td>High</td><td>Compete on independence, human sign-off and certificates, not on scanning.</td></tr>
+    <tr><td>A verified app is later breached</td><td>Medium</td><td>Clear scope wording, professional liability insurance, certificates tied to a specific commit.</td></tr>
+    <tr><td>Client code leaks</td><td>Low</td><td>NFR-01 to NFR-05; external penetration test before launch; bug bounty.</td></tr>
+    <tr><td>Model costs rise</td><td>Medium</td><td>Model gateway, deterministic rules first, self-hosted fallback.</td></tr>
+    <tr><td>Agencies don't pay</td><td>Medium</td><td>Validate with paid manual audits before building the full product.</td></tr>
+  </table>
+  <h3>KPIs</h3>
+  <div class="cols3" style="font-size:8.4pt">
+    <div class="card"><div class="kicker">Quality</div><p style="margin-top:1.5mm">Verified-fix rate · false-positive rate · benchmark recall</p></div>
+    <div class="card"><div class="kicker">Business</div><p style="margin-top:1.5mm">Monthly recurring revenue · net revenue retention · audits per agency</p></div>
+    <div class="card"><div class="kicker">Trust</div><p style="margin-top:1.5mm">Public verification lookups · badges embedded · referrals</p></div>
+  </div>
+  <h3>Open questions for the founder</h3>
+  <ul class="clean" style="font-size:8.6pt">
+    <li><b>Name:</b> keep "Attestra" or choose another? Needs trademark and .dev/.com domain check in the EU, US and India.</li>
+    <li><b>Team:</b> who is the first security expert? Certificates need a credible named reviewer from day one.</li>
+    <li><b>Company base:</b> where to incorporate (affects payments, data law and fundraising)?</li>
+    <li><b>Funding:</b> bootstrap on manual audits, or raise a pre-seed round at month 3?</li>
+    <li><b>Legal:</b> wording of what the certificate does and does not guarantee — needs a lawyer before launch.</li>
+  </ul>
+  <div class="note" style="margin-top:6mm"><b>Next step.</b> Approve this specification, then build Phase 0: repo scaffold (React + FastAPI + MongoDB), the GitHub app, and the first two agents running on one sample repository.</div>
+  <div class="folio"><span>Attestra · SRS v1.0</span><span>20</span></div>
+</section>
+
+</body>
+</html>

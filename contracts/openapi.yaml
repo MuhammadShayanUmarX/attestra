@@ -1,0 +1,1316 @@
+openapi: 3.1.0
+info:
+  title: Attestra API
+  version: 0.1.0
+  description: |
+    Contract-first API for Attestra (ADR-0010). All endpoints are tenant-scoped
+    through the authenticated principal. Money is in integer minor units.
+servers:
+  - url: https://api.eu.attestra.dev/v1
+  - url: https://api.us.attestra.dev/v1
+  - url: https://api.in.attestra.dev/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: identity
+  - name: sites
+  - name: projects
+  - name: audits
+  - name: findings
+  - name: reviews
+  - name: certificates
+  - name: public
+
+paths:
+  /me:
+    get:
+      tags: [identity]
+      summary: Current principal and credit balance
+      responses:
+        '200':
+          description: Principal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /projects:
+    get:
+      tags: [projects]
+      summary: List projects
+      parameters:
+        - $ref: '#/components/parameters/ClientId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of projects
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectPage' }
+    post:
+      tags: [projects]
+      summary: Connect a repository as a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /projects/{project_id}:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [projects]
+      summary: Get a project
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /clients:
+    get:
+      tags: [clients]
+      summary: List the agency's clients
+      responses:
+        '200':
+          description: Clients
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientPage' }
+    post:
+      tags: [clients]
+      summary: Add a client (lead or owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              additionalProperties: false
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /github/install-url:
+    get:
+      tags: [github]
+      summary: Link to install the Attestra GitHub App, carrying a signed 10-minute state
+      responses:
+        '200':
+          description: Install link
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /github/installations:
+    get:
+      tags: [github]
+      summary: GitHub installations linked to this workspace
+      responses:
+        '200':
+          description: Installations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InstallationPage' }
+    post:
+      tags: [github]
+      summary: Link an installation after GitHub redirects back (state must match the caller)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [installation_id, state]
+              additionalProperties: false
+              properties:
+                installation_id: { type: integer, minimum: 1 }
+                state: { type: string }
+      responses:
+        '200':
+          description: Already linked to this workspace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Installation' }
+        '201':
+          description: Linked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Installation' }
+        '400':
+          description: State invalid, expired or minted for another user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /github/installations/{installation_id}/repos:
+    parameters:
+      - { name: installation_id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [github]
+      summary: Repositories shared with the app, marked with the project that tracks each
+      responses:
+        '200':
+          description: Repositories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/GitRepo' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /github/import:
+    post:
+      tags: [github]
+      summary: Create projects from repositories of an installation (existing ones are skipped)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [installation_id, client_id, repos]
+              additionalProperties: false
+              properties:
+                installation_id: { type: integer, minimum: 1 }
+                client_id: { type: string }
+                repos: { type: array, minItems: 1, maxItems: 100, items: { type: string } }
+                schedule: { type: string, enum: [manual, on_pr, weekly], default: on_pr }
+      responses:
+        '201':
+          description: Import result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [created, skipped]
+                properties:
+                  created: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                  skipped: { type: array, items: { type: string } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /settings/models/providers:
+    get:
+      tags: [settings]
+      summary: Model providers a workspace can bring its own key for
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ModelProvider' } }
+
+  /settings/models:
+    get:
+      tags: [settings]
+      summary: This workspace's model connections (keys are never returned)
+      responses:
+        '200':
+          description: Connections
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ModelConnection' } }
+
+  /settings/models/{provider}:
+    parameters:
+      - { name: provider, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [settings]
+      summary: Connect or replace a key; validated with one read-only call to the provider before it is stored
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                api_key: { type: string, minLength: 8, maxLength: 500, writeOnly: true }
+                base_url: { type: string, description: 'Self-hosted only; https, public address' }
+      responses:
+        '200':
+          description: Connected
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelConnection' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [settings]
+      summary: Choose the model or make this connection the default
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                model: { type: string }
+                is_default: { type: boolean }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelConnection' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [settings]
+      summary: Remove the key (the oldest remaining connection becomes default)
+      responses:
+        '204': { description: Removed }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /audits:
+    get:
+      tags: [audits]
+      summary: List audits
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdQuery'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/AuditStatus' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of audits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditPage' }
+    post:
+      tags: [audits]
+      summary: Start an audit (reserves credits, enqueues job)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuditCreate' }
+      responses:
+        '202':
+          description: Accepted and queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Audit' }
+        '402':
+          description: Not enough credits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /audits/{audit_id}:
+    parameters: [ { $ref: '#/components/parameters/AuditId' } ]
+    get:
+      tags: [audits]
+      summary: Get audit status, steps and cost
+      responses:
+        '200':
+          description: Audit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Audit' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /audits/{audit_id}/cancel:
+    parameters: [ { $ref: '#/components/parameters/AuditId' } ]
+    post:
+      tags: [audits]
+      summary: Cancel a queued or running audit
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Audit' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /audits/{audit_id}/events:
+    parameters:
+      - $ref: '#/components/parameters/AuditId'
+    get:
+      tags: [audits]
+      summary: Progress events after a sequence number (poll for the live timeline)
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, last_seq]
+                properties:
+                  last_seq: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [seq, type, message, at]
+                      properties:
+                        audit_id: { type: string }
+                        seq: { type: integer }
+                        type: { type: string, examples: [prepare, cartographer, security, completed, failed, cancelled] }
+                        message: { type: string }
+                        data: { type: object }
+                        at: { type: string, format: date-time }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /audits/{audit_id}/map:
+    parameters:
+      - $ref: '#/components/parameters/AuditId'
+    get:
+      tags: [audits]
+      summary: The Cartographer's repo map (routes, flows, frameworks, test command)
+      responses:
+        '200':
+          description: Repo map
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RepoMap' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /audits/{audit_id}/stream:
+    parameters: [ { $ref: '#/components/parameters/AuditId' } ]
+    get:
+      tags: [audits]
+      summary: WebSocket upgrade for live progress events
+      description: Upgrade to WebSocket. Each message is a ProgressEvent JSON object.
+      responses:
+        '101': { description: Switching protocols }
+
+  /findings:
+    get:
+      tags: [findings]
+      summary: List findings
+      parameters:
+        - name: audit_id
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/ProjectIdQuery'
+        - name: severity
+          in: query
+          style: form
+          explode: false
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/Severity' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/FindingStatus' }
+        - name: review_state
+          in: query
+          schema: { type: string, enum: [pending, signed, rejected] }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of findings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FindingPage' }
+
+  /findings/{finding_id}:
+    parameters: [ { $ref: '#/components/parameters/FindingId' } ]
+    get:
+      tags: [findings]
+      summary: Get a finding with evidence, proof and fix
+      responses:
+        '200':
+          description: Finding
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Finding' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /findings/{finding_id}/pr:
+    parameters: [ { $ref: '#/components/parameters/FindingId' } ]
+    post:
+      tags: [findings]
+      summary: Open a pull request with the verified fix (idempotent per finding)
+      responses:
+        '201':
+          description: Pull request opened (or existing returned)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PullRequestRef' }
+        '409':
+          description: Finding has no verified fix
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '412':
+          description: Repository write permission missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /findings/{finding_id}/review:
+    parameters: [ { $ref: '#/components/parameters/FindingId' } ]
+    post:
+      tags: [reviews]
+      summary: Record a human review decision (immutable once signed)
+      description: |
+        Owner, lead or reviewer only. Approving needs every check that applies: severity and summary always,
+        proof_meaningful for proven findings, fix_safe when there is a fix. Rejecting needs a note.
+        "edited" changes title/summary/severity and keeps the originals.
+        Errors: 409 audit_not_finished, 409 already_reviewed, 422 checklist_incomplete (details.missing),
+        422 note_required, 422 edits_required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewCreate' }
+      responses:
+        '201':
+          description: Review recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /sites:
+    get:
+      tags: [sites]
+      summary: Websites added for the free outside-in scan
+      responses:
+        '200':
+          description: Sites
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Site' } }
+                  next_cursor: { type: [string, 'null'] }
+    post:
+      tags: [sites]
+      summary: Add a website (engineer+). Returns ownership-verification instructions.
+      description: 'Errors: 422 invalid_url (not a public website), 409 site_exists.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, maxLength: 300, examples: [shop.example.com] }
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Site' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /sites/{site_id}:
+    parameters: [ { name: site_id, in: path, required: true, schema: { type: string } } ]
+    get:
+      tags: [sites]
+      summary: One website
+      responses:
+        '200':
+          description: Site
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Site' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [sites]
+      summary: Remove a website and its scans
+      responses:
+        '204': { description: Removed }
+
+  /sites/{site_id}/verify:
+    parameters: [ { name: site_id, in: path, required: true, schema: { type: string } } ]
+    post:
+      tags: [sites]
+      summary: Check the ownership token (file first, then DNS TXT). Verification lasts 30 days.
+      description: '422 verification_failed with the instructions in details.'
+      responses:
+        '200':
+          description: Verified
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Site' }
+
+  /sites/{site_id}/scans:
+    parameters: [ { name: site_id, in: path, required: true, schema: { type: string } } ]
+    get:
+      tags: [sites]
+      summary: Recent scans, newest first
+      responses:
+        '200':
+          description: Scans
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/SiteScan' } }
+                  next_cursor: { type: [string, 'null'] }
+    post:
+      tags: [sites]
+      summary: Start a scan (free; verified sites only; one per 10 minutes)
+      description: 'Errors: 409 site_not_verified, 429 scan_rate_limited.'
+      responses:
+        '202':
+          description: Queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteScan' }
+
+  /sites/{site_id}/scans/{scan_id}:
+    parameters:
+      - { name: site_id, in: path, required: true, schema: { type: string } }
+      - { name: scan_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [sites]
+      summary: One scan with its findings
+      responses:
+        '200':
+          description: Scan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteScan' }
+
+  /certificates:
+    get:
+      tags: [certificates]
+      summary: Certificates of this workspace, newest first
+      parameters:
+        - { name: project_id, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Certificates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Certificate' } }
+                  next_cursor: { type: [string, 'null'] }
+    post:
+      tags: [certificates]
+      summary: Issue a certificate for a project based on a completed audit
+      description: |
+        Owner, lead or reviewer. Refused (409) with audit_not_finished, unsigned_reviews (every finding needs a signed
+        review) or open_high_findings (a proven critical/high issue is still in the audited commit; a ready fix that is
+        not merged does not count). The payload is signed with Ed25519 (ADR-0009).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_id, audit_id]
+              properties:
+                project_id: { type: string }
+                audit_id: { type: string }
+                valid_days: { type: integer, minimum: 30, maximum: 365, default: 90 }
+      responses:
+        '201':
+          description: Issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Certificate' }
+        '409':
+          description: Open critical/high findings or unsigned reviews remain
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /certificates/{certificate_id}:
+    parameters:
+      - { name: certificate_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [certificates]
+      summary: One certificate
+      responses:
+        '200':
+          description: Certificate
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Certificate' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /certificates/{certificate_id}/revoke:
+    parameters:
+      - name: certificate_id
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      tags: [certificates]
+      summary: Revoke a certificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Certificate' }
+
+  /verify/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[a-z0-9-]{8,40}$' }
+    get:
+      tags: [public]
+      summary: Public certificate verification
+      security: []
+      responses:
+        '200':
+          description: Public summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicVerification' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ProjectId: { name: project_id, in: path, required: true, schema: { type: string } }
+    AuditId: { name: audit_id, in: path, required: true, schema: { type: string } }
+    FindingId: { name: finding_id, in: path, required: true, schema: { type: string } }
+    ProjectIdQuery: { name: project_id, in: query, schema: { type: string } }
+    ClientId: { name: client_id, in: query, schema: { type: string } }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 64 } }
+
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found (also returned for other tenants' resources)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Role not allowed
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Conflict:
+      description: State conflict
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationError:
+      description: Invalid input
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Me:
+      type: object
+      required: [user_id, tenant_id, role, region, credits, model_configured]
+      properties:
+        model_configured: { type: boolean, description: 'A default AI model key is set (BYOK)' }
+        user_id: { type: string }
+        tenant_id: { type: string }
+        role: { type: string, enum: [owner, lead, engineer, client_viewer, reviewer] }
+        region: { type: string, enum: [eu, us, in] }
+        credits: { type: integer, minimum: 0 }
+
+    ModelProvider:
+      type: object
+      required: [id, name, needs_key, needs_base_url]
+      properties:
+        id: { type: string, enum: [anthropic, openai, google, mistral, openrouter, openai_compatible] }
+        name: { type: string }
+        needs_key: { type: boolean }
+        needs_base_url: { type: boolean }
+        key_hint: { type: string }
+        docs: { type: string, format: uri }
+
+    ModelConnection:
+      type: object
+      required: [provider, name, is_default, available_models]
+      properties:
+        provider: { type: string }
+        name: { type: string }
+        key_last4: { type: [string, 'null'] }
+        base_url: { type: [string, 'null'] }
+        model: { type: [string, 'null'] }
+        available_models: { type: array, items: { type: string } }
+        is_default: { type: boolean }
+        validated_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: [string, 'null'], format: date-time }
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, examples: [insufficient_credits] }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+        request_id: { type: string }
+
+    Severity: { type: string, enum: [critical, high, medium, low, info] }
+    Category: { type: string, enum: [security, reliability, dependency, secret, configuration] }
+    AuditStatus: { type: string, enum: [queued, running, awaiting_review, completed, failed, cancelled] }
+    AuditDepth: { type: string, enum: [quick, full] }
+    FindingStatus: { type: string, enum: [open, fixed, accepted_risk, false_positive, regressed] }
+    Verdict: { type: string, enum: [unconfirmed, confirmed, verified, rejected] }
+    ReviewDecision: { type: string, enum: [approved, rejected, edited] }
+    CertificateStatus: { type: string, enum: [valid, expiring, revoked, expired] }
+
+    RepoRef:
+      type: object
+      required: [provider, full_name]
+      properties:
+        provider: { type: string, enum: [github, gitlab, bitbucket] }
+        full_name: { type: string, examples: [helio/checkout-api] }
+        default_branch: { type: string, default: main }
+        installation_id: { type: [string, 'null'] }
+
+    Client:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+
+    ClientPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Client' } }
+
+    Installation:
+      type: object
+      required: [id, installation_id, account_login, account_type, repository_selection, status]
+      properties:
+        id: { type: string }
+        installation_id: { type: integer }
+        account_login: { type: string, examples: [northwind-studio] }
+        account_type: { type: string, enum: [Organization, User] }
+        repository_selection: { type: string, enum: [all, selected] }
+        status: { type: string, enum: [active, suspended, removed] }
+        created_at: { type: string, format: date-time }
+
+    InstallationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Installation' } }
+
+    GitRepo:
+      type: object
+      required: [id, full_name, default_branch, private, project_id]
+      properties:
+        id: { type: integer }
+        full_name: { type: string }
+        default_branch: { type: string }
+        private: { type: boolean }
+        language: { type: [string, 'null'] }
+        pushed_at: { type: [string, 'null'] }
+        project_id: { type: [string, 'null'], description: Project tracking this repo, if any }
+
+    ProjectCreate:
+      type: object
+      required: [client_id, repo]
+      properties:
+        client_id: { type: string }
+        repo: { $ref: '#/components/schemas/RepoRef' }
+        schedule: { type: string, enum: [manual, on_pr, weekly], default: on_pr }
+        monitoring: { type: boolean, default: false }
+
+    Project:
+      allOf:
+        - $ref: '#/components/schemas/ProjectCreate'
+        - type: object
+          required: [id, created_at]
+          properties:
+            id: { type: string }
+            risk_score: { type: integer, minimum: 0, maximum: 100 }
+            last_audit_id: { type: [string, 'null'] }
+            repo_access: { type: string, enum: [active, revoked], description: 'Revoked when the repo is removed from the GitHub App' }
+            certificate_status: { oneOf: [ { $ref: '#/components/schemas/CertificateStatus' }, { type: 'null' } ] }
+            created_at: { type: string, format: date-time }
+
+    AuditCreate:
+      type: object
+      required: [project_id]
+      properties:
+        project_id: { type: string }
+        ref: { type: string, default: main, description: Branch, tag or commit SHA }
+        depth: { $ref: '#/components/schemas/AuditDepth' }
+        request_signoff: { type: boolean, default: false }
+
+    AgentStep:
+      type: object
+      required: [agent, status]
+      properties:
+        agent: { type: string, enum: [prepare, cartographer, security, reliability, reproducer, fixer, referee, reporter] }
+        status: { type: string, enum: [waiting, running, done, skipped, failed, cancelled] }
+        started_at: { type: [string, 'null'], format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+        summary: { type: string }
+
+    Audit:
+      type: object
+      required: [id, project_id, status, depth, created_at]
+      properties:
+        id: { type: string }
+        project_id: { type: string }
+        ref: { type: string }
+        commit_sha: { type: [string, 'null'] }
+        depth: { $ref: '#/components/schemas/AuditDepth' }
+        status: { $ref: '#/components/schemas/AuditStatus' }
+        steps: { type: array, items: { $ref: '#/components/schemas/AgentStep' } }
+        counts:
+          type: object
+          properties:
+            candidates: { type: integer }
+            confirmed: { type: integer }
+            verified_fixes: { type: integer }
+            by_severity: { type: object, additionalProperties: { type: integer } }
+        cost:
+          type: object
+          properties:
+            usd_minor: { type: integer }
+            cap_usd_minor: { type: integer }
+            input_tokens: { type: integer, description: 'Billed by the workspace provider (BYOK)' }
+            output_tokens: { type: integer }
+        model:
+          type: [object, 'null']
+          description: 'The workspace model that triaged this audit'
+          properties:
+            provider: { type: string }
+            model: { type: string }
+        credits_reserved: { type: integer }
+        error:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [code, message]
+              properties:
+                code: { type: string, enum: [repo_access_revoked, project_missing, timeout, infrastructure, worker_lost, internal, model_key_required, model_key_invalid, model_unavailable] }
+                message: { type: string }
+        report:
+          type: [object, 'null']
+          description: 'Client-facing summary. Numbers and risk are computed; the model only writes the sentences.'
+          properties:
+            risk: { type: string, enum: [low, elevated, high, critical] }
+            summary: { type: string }
+            next_steps: { type: array, items: { type: string } }
+            proven: { type: integer }
+            fixes_ready: { type: integer }
+            unproven: { type: integer }
+            source: { type: string, enum: [model, template] }
+            generated_at: { type: string, format: date-time }
+        results:
+          type: object
+          description: 'Stage outputs, filled as agents finish'
+          properties:
+            fixer:
+              type: object
+              properties:
+                attempted: { type: integer }
+                fixed: { type: integer }
+                baseline:
+                  type: [object, 'null']
+                  properties:
+                    passed: { type: integer }
+                    failed: { type: integer }
+                    errors: { type: integer }
+            reproducer:
+              type: object
+              properties:
+                attempted: { type: integer }
+                confirmed: { type: integer }
+                not_reproduced: { type: integer }
+                errors: { type: integer }
+                install_error: { type: string }
+            security:
+              type: object
+              properties:
+                reviewed: { type: integer }
+                review_errors: { type: integer }
+                candidates: { type: integer }
+                by_severity: { type: object, additionalProperties: { type: integer } }
+            cartographer:
+              type: object
+              properties:
+                files: { type: integer }
+                routes: { type: integer }
+                languages: { type: object, additionalProperties: { type: integer } }
+                frameworks: { type: array, items: { type: string } }
+                test_command: { type: [string, 'null'] }
+                flows: { type: object, additionalProperties: { type: integer } }
+                unguarded_routes: { type: integer }
+                secret_files: { type: integer }
+        created_at: { type: string, format: date-time }
+        started_at: { type: [string, 'null'], format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+
+    RepoRoute:
+      type: object
+      required: [method, path, file, line, auth, tags]
+      properties:
+        method: { type: string, examples: [POST] }
+        path: { type: string, examples: ['/orders/{order_id}/refund'] }
+        file: { type: string }
+        line: { type: integer, minimum: 1 }
+        handler: { type: string }
+        auth: { type: string, enum: [present, absent, unknown], description: 'Static hint only; Security agent confirms' }
+        guards: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string, enum: [payments, auth, admin, uploads, personal_data, webhooks] } }
+
+    RepoMap:
+      type: object
+      required: [audit_id, commit_sha, files, languages, frameworks, tests, routes, flows]
+      properties:
+        audit_id: { type: string }
+        commit_sha: { type: string }
+        created_at: { type: string, format: date-time }
+        files: { type: integer }
+        languages:
+          type: object
+          additionalProperties:
+            type: object
+            properties: { files: { type: integer }, lines: { type: integer } }
+        manifests: { type: array, items: { type: string } }
+        frameworks: { type: array, items: { type: string } }
+        tests:
+          type: object
+          properties:
+            files: { type: integer }
+            frameworks: { type: array, items: { type: string } }
+            command: { type: [string, 'null'] }
+        entry_points: { type: array, items: { type: string } }
+        routes: { type: array, items: { $ref: '#/components/schemas/RepoRoute' } }
+        routes_truncated: { type: boolean }
+        flows: { type: object, description: 'tag -> indexes into routes', additionalProperties: { type: array, items: { type: integer } } }
+        secret_files: { type: array, items: { type: string } }
+
+    Location:
+      type: object
+      required: [file, start_line]
+      properties:
+        file: { type: string }
+        start_line: { type: integer }
+        end_line: { type: integer }
+
+    Mapping:
+      type: object
+      required: [framework, control]
+      properties:
+        framework: { type: string, examples: [OWASP-Top10-2021, ASVS-4.0, GDPR, EU-CRA, SOC2] }
+        control: { type: string, examples: [A01, V4.2.1, Art.32] }
+
+    Finding:
+      type: object
+      required: [id, audit_id, title, severity, category, verdict, status]
+      properties:
+        id: { type: string }
+        audit_id: { type: string }
+        project_id: { type: string }
+        fingerprint: { type: string }
+        title: { type: string }
+        summary: { type: string, description: Plain-language explanation }
+        severity: { $ref: '#/components/schemas/Severity' }
+        category: { $ref: '#/components/schemas/Category' }
+        verdict: { $ref: '#/components/schemas/Verdict' }
+        status: { $ref: '#/components/schemas/FindingStatus' }
+        location: { $ref: '#/components/schemas/Location' }
+        snippet: { type: [string, 'null'], description: At most 20 lines; null after retention }
+        repro:
+          type: [object, 'null']
+          properties:
+            test_path: { type: string }
+            before: { type: string, enum: [fail, pass, error] }
+            after: { type: [string, 'null'], enum: [fail, pass, error, null], description: 'Set by the Fixer once a fix is applied' }
+            test_code: { type: string, description: 'The proof test, written by the Reproducer' }
+            output: { type: string, description: 'pytest output from the failing run (last 4 KB)' }
+            explanation: { type: string }
+            prompt_version: { type: string }
+            suite_passed: { type: integer }
+            suite_total: { type: integer }
+        fix:
+          type: [object, 'null']
+          properties:
+            diff: { type: string, description: 'Unified diff, verified: proof test passes and the suite did not regress' }
+            reason: { type: string }
+            prompt_version: { type: string }
+        mappings: { type: array, items: { $ref: '#/components/schemas/Mapping' } }
+        pr: { oneOf: [ { $ref: '#/components/schemas/PullRequestRef' }, { type: 'null' } ] }
+        review_state: { type: string, enum: [pending, signed, rejected] }
+        review:
+          type: [object, 'null']
+          description: 'The signed human review, if any'
+          properties:
+            id: { type: string }
+            decision: { $ref: '#/components/schemas/ReviewDecision' }
+            reviewer_id: { type: string }
+            note: { type: string }
+            signed_at: { type: string, format: date-time }
+        original:
+          type: [object, 'null']
+          description: 'Values before a reviewer edited them'
+          additionalProperties: true
+        referee:
+          type: [object, 'null']
+          description: 'Independent second check: proof re-run twice, fix re-run twice, separate model review'
+          properties:
+            proof: { type: string, enum: [upheld, overturned] }
+            fix: { type: [string, 'null'], enum: [upheld, overturned, null] }
+            notes: { type: string }
+            runs:
+              type: object
+              properties:
+                before: { type: array, items: { type: string } }
+                after: { type: [array, 'null'], items: { type: string } }
+        rule_id: { type: [string, 'null'], description: 'Scanner rule or lead that produced the candidate' }
+        prompt_version: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+
+    PullRequestRef:
+      type: object
+      required: [url, number]
+      properties:
+        url: { type: string, format: uri }
+        number: { type: integer }
+        state: { type: string, enum: [open, merged, closed] }
+
+    ReviewCreate:
+      type: object
+      required: [decision, checklist]
+      properties:
+        decision: { $ref: '#/components/schemas/ReviewDecision' }
+        checklist:
+          type: object
+          required: [severity_correct, proof_meaningful, fix_safe, summary_accurate]
+          properties:
+            severity_correct: { type: boolean }
+            proof_meaningful: { type: boolean }
+            fix_safe: { type: boolean }
+            summary_accurate: { type: boolean }
+        note: { type: string, maxLength: 2000 }
+        edits:
+          type: [object, 'null']
+          properties:
+            title: { type: string, minLength: 3, maxLength: 120 }
+            summary: { type: string, minLength: 10, maxLength: 1500 }
+            severity: { $ref: '#/components/schemas/Severity' }
+
+    Review:
+      allOf:
+        - $ref: '#/components/schemas/ReviewCreate'
+        - type: object
+          required: [id, finding_id, reviewer_id, signed_at]
+          properties:
+            id: { type: string }
+            finding_id: { type: string }
+            reviewer_id: { type: string }
+            signed_at: { type: string, format: date-time }
+
+    Certificate:
+      type: object
+      required: [id, project_id, audit_id, slug, status, issued_at, expires_at]
+      properties:
+        id: { type: string }
+        project_id: { type: string }
+        audit_id: { type: string }
+        slug: { type: string }
+        status: { $ref: '#/components/schemas/CertificateStatus' }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        verify_url: { type: string, format: uri }
+        badge_url: { type: string, format: uri }
+        revoked_reason: { type: [string, 'null'] }
+        payload: { $ref: '#/components/schemas/CertificatePayload' }
+        signature: { type: string, description: 'base64 Ed25519 signature over the canonical payload' }
+        key_id: { type: string }
+
+    CertificatePayload:
+      type: object
+      description: 'Signed exactly as canonical JSON: keys sorted, no spaces, UTF-8'
+      properties:
+        v: { type: integer }
+        id: { type: string }
+        slug: { type: string }
+        region: { type: string }
+        key_id: { type: string }
+        subject: { type: string }
+        issuer: { type: string }
+        repository: { type: string }
+        commit_sha: { type: string }
+        audit_id: { type: string }
+        depth: { type: string }
+        reviewers: { type: array, items: { type: string } }
+        signed_by: { type: string }
+        counts:
+          type: object
+          properties:
+            reviewed: { type: integer }
+            accepted_issues: { type: integer }
+            rejected: { type: integer }
+            by_severity: { type: object, additionalProperties: { type: integer } }
+        issued_at: { type: string }
+        expires_at: { type: string }
+
+    Site:
+      type: object
+      required: [id, origin, verified, verification]
+      properties:
+        id: { type: string }
+        origin: { type: string, examples: ['https://shop.example.com'] }
+        verified: { type: boolean, description: 'Ownership proven in the last 30 days' }
+        verified_at: { type: [string, 'null'], format: date-time }
+        verified_method: { type: string, enum: [file, dns] }
+        verification:
+          type: object
+          properties:
+            file:
+              type: object
+              properties: { url: { type: string }, content: { type: string } }
+            dns:
+              type: object
+              properties: { name: { type: string }, type: { type: string }, value: { type: string } }
+        last_scan:
+          type: [object, 'null']
+          properties:
+            id: { type: string }
+            status: { type: string }
+            at: { type: string, format: date-time }
+            worst: { type: [string, 'null'] }
+            counts: { type: object, additionalProperties: { type: integer } }
+        created_at: { type: string, format: date-time }
+
+    SiteFinding:
+      type: object
+      required: [check, severity, title, summary, fix]
+      properties:
+        check: { type: string }
+        severity: { $ref: '#/components/schemas/Severity' }
+        title: { type: string }
+        summary: { type: string }
+        fix: { type: string }
+        evidence: { type: string, description: 'Masked: secrets keep only a short prefix; .env shows variable names only' }
+        url: { type: string }
+
+    SiteScan:
+      type: object
+      required: [id, site_id, origin, status]
+      properties:
+        id: { type: string }
+        site_id: { type: string }
+        origin: { type: string }
+        status: { type: string, enum: [queued, running, completed, failed] }
+        findings: { type: array, items: { $ref: '#/components/schemas/SiteFinding' } }
+        counts: { type: object, additionalProperties: { type: integer } }
+        worst: { type: [string, 'null'] }
+        checks_run: { type: array, items: { type: string } }
+        scripts: { type: integer }
+        error:
+          type: [object, 'null']
+          properties: { code: { type: string }, message: { type: string } }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+
+    PublicVerification:
+      type: object
+      required: [status, subject, issuer, commit_sha, issued_at, expires_at, signature, key_id]
+      properties:
+        status: { $ref: '#/components/schemas/CertificateStatus' }
+        subject: { type: string, examples: [Helio Pay · checkout-api] }
+        issuer: { type: string, examples: [Northwind Studio] }
+        reviewer: { type: string }
+        commit_sha: { type: string }
+        counts: { type: object, additionalProperties: { type: integer } }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        monitoring_active: { type: boolean }
+        signature: { type: string, description: base64 Ed25519 over canonical payload }
+        key_id: { type: string }
+        repository: { type: string }
+        payload: { $ref: '#/components/schemas/CertificatePayload' }
+        revoked_at: { type: [string, 'null'], format: date-time }
+        revoked_reason: { type: [string, 'null'] }
+
+    ProgressEvent:
+      type: object
+      required: [audit_id, seq, type, at]
+      properties:
+        audit_id: { type: string }
+        seq: { type: integer, description: 'Monotonic; client resumes with ?after=seq' }
+        type: { type: string, enum: [step_started, step_finished, candidate_found, finding_updated, log, cost, status] }
+        agent: { type: string }
+        message: { type: string }
+        data: { type: object, additionalProperties: true }
+        at: { type: string, format: date-time }
+
+    PageMeta:
+      type: object
+      properties:
+        next_cursor: { type: [string, 'null'] }
+    ProjectPage:
+      allOf: [ { $ref: '#/components/schemas/PageMeta' }, { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Project' } } } } ]
+    AuditPage:
+      allOf: [ { $ref: '#/components/schemas/PageMeta' }, { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Audit' } } } } ]
+    FindingPage:
+      allOf: [ { $ref: '#/components/schemas/PageMeta' }, { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Finding' } } } } ]

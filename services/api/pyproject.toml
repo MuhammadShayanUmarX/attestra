@@ -1,0 +1,12 @@
+[project]
+name = "attestra-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "pydantic>=2.8", "pydantic-settings>=2.4", "pymongo>=4.10", "pyjwt[crypto]>=2.9", "httpx>=0.27", "uvicorn[standard]>=0.30", "redis>=5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11", "openapi-spec-validator>=0.7"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,173 @@
+# Attestra security rules (Semgrep). Curated for the mistakes AI coding tools make most.
+# metadata.severity is Attestra's severity before model triage; owasp/cwe feed compliance mappings.
+rules:
+  # ------------------------------------------------------------------ Python
+  - id: py-sql-string-building
+    languages: [python]
+    severity: ERROR
+    message: SQL is built from strings, so user input can change the query.
+    metadata: { title: "SQL injection through string building", severity: high, owasp: A03, cwe: CWE-89 }
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("..." + $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+      - pattern: $C.raw(f"...", ...)
+      - pattern: text(f"...")
+
+  - id: py-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval/exec on a non-constant value can run attacker-controlled code.
+    metadata: { title: "Code execution through eval or exec", severity: high, owasp: A03, cwe: CWE-95 }
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: exec($X)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+
+  - id: py-subprocess-shell
+    languages: [python]
+    severity: ERROR
+    message: shell=True passes the command through a shell; input can inject extra commands.
+    metadata: { title: "Command injection through shell=True", severity: high, owasp: A03, cwe: CWE-78 }
+    patterns:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+
+  - id: py-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Deserializing untrusted data with pickle or yaml.load can run code.
+    metadata: { title: "Unsafe deserialization", severity: high, owasp: A08, cwe: CWE-502 }
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+
+  - id: py-jwt-signature-not-verified
+    languages: [python]
+    severity: ERROR
+    message: The JWT signature is not verified, so anyone can forge a token.
+    metadata: { title: "JWT signature verification disabled", severity: critical, owasp: A07, cwe: CWE-347 }
+    pattern-either:
+      - pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+      - pattern: jwt.decode(..., verify=False, ...)
+
+  - id: py-tls-verification-disabled
+    languages: [python]
+    severity: WARNING
+    message: TLS certificate checks are disabled, so traffic can be intercepted.
+    metadata: { title: "TLS verification disabled", severity: medium, owasp: A02, cwe: CWE-295 }
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+
+  - id: py-debug-mode
+    languages: [python]
+    severity: WARNING
+    message: Debug mode exposes stack traces and, in Flask/Werkzeug, an interactive console.
+    metadata: { title: "Debug mode enabled", severity: medium, owasp: A05, cwe: CWE-489 }
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: DEBUG = True
+
+  - id: py-cors-any-origin-with-credentials
+    languages: [python]
+    severity: ERROR
+    message: Any website can make authenticated requests on a user's behalf.
+    metadata: { title: "CORS allows any origin with credentials", severity: high, owasp: A05, cwe: CWE-942 }
+    pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+
+  - id: py-weak-password-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5/SHA-1 are too fast for passwords; use bcrypt, scrypt or argon2.
+    metadata: { title: "Weak hash for passwords", severity: medium, owasp: A02, cwe: CWE-916 }
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5($X)
+          - pattern: hashlib.sha1($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*pass.*
+
+  # ------------------------------------------------------------------ JavaScript / TypeScript
+  - id: js-sql-string-building
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL is built from strings, so user input can change the query.
+    metadata: { title: "SQL injection through string building", severity: high, owasp: A03, cwe: CWE-89 }
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q("..." + $X, ...)
+          - pattern: $DB.$Q(`...${$X}...`, ...)
+      - metavariable-regex:
+          metavariable: $Q
+          regex: ^(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe)$
+
+  - id: js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval/new Function on a non-constant value can run attacker-controlled code.
+    metadata: { title: "Code execution through eval", severity: high, owasp: A03, cwe: CWE-95 }
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(...)
+      - pattern-not: eval("...")
+
+  - id: js-command-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A shell command is built from a variable; input can inject extra commands.
+    metadata: { title: "Command injection", severity: high, owasp: A03, cwe: CWE-78 }
+    pattern-either:
+      - pattern: $CP.exec(`...${$X}...`, ...)
+      - pattern: $CP.exec("..." + $X, ...)
+      - pattern: $CP.execSync(`...${$X}...`, ...)
+      - pattern: $CP.execSync("..." + $X, ...)
+
+  - id: js-open-redirect
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Redirect target comes from the request; attackers can send users to phishing pages.
+    metadata: { title: "Open redirect", severity: medium, owasp: A01, cwe: CWE-601 }
+    pattern-either:
+      - pattern: $RES.redirect($REQ.query.$P)
+      - pattern: $RES.redirect($REQ.body.$P)
+      - pattern: $RES.redirect($REQ.params.$P)
+
+  - id: js-jwt-decode-without-verify
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: jwt.decode does not check the signature; use jwt.verify.
+    metadata: { title: "JWT read without verifying the signature", severity: high, owasp: A07, cwe: CWE-347 }
+    pattern: jwt.decode(...)
+
+  - id: js-cors-any-origin-with-credentials
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Any website can make authenticated requests on a user's behalf.
+    metadata: { title: "CORS allows any origin with credentials", severity: high, owasp: A05, cwe: CWE-942 }
+    pattern-either:
+      - pattern: 'cors({..., origin: "*", ..., credentials: true, ...})'
+      - pattern: 'cors({..., origin: true, ..., credentials: true, ...})'
+
+  - id: js-raw-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Raw HTML from a variable is rendered; if it holds user input this is XSS.
+    metadata: { title: "Unescaped HTML rendering", severity: medium, owasp: A03, cwe: CWE-79 }
+    pattern-regex: 'dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:\s*[A-Za-z_$]'
+
+  - id: js-nosql-where
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: MongoDB $where runs JavaScript on the server; with user input it is injectable.
+    metadata: { title: "NoSQL injection through $where", severity: medium, owasp: A03, cwe: CWE-943 }
+    pattern-regex: '[''"]?\$where[''"]?\s*:'

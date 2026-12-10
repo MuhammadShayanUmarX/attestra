@@ -1,0 +1,76 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install openapi-spec-validator
+      - run: python -c "from openapi_spec_validator import validate; from openapi_spec_validator.readers import read_from_filename; validate(read_from_filename('contracts/openapi.yaml')[0])"
+
+  api:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ["27018:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'" --health-interval 5s --health-retries 20
+    env:
+      JWT_SECRET: ci-only-secret-ci-only-secret-0000
+      MONGO_URI: mongodb://localhost:27018/?replicaSet=rs0&directConnection=true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Restart Mongo as a single-node replica set (transactions need one)
+        run: |
+          CID=$(docker ps -q --filter ancestor=mongo:7.0)
+          docker rm -f $CID
+          docker run -d --name mongo -p 27018:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "try{rs.status().ok}catch(e){rs.initiate().ok}" && break; sleep 2; done
+      - run: pip install -e "services/api[dev]"
+      - run: ruff check services/api
+      - run: cd services/api && pytest -q
+
+  agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e "services/agents[dev]"
+      - run: ruff check services/agents
+      - run: cd services/agents && pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npx oxlint src
+      - run: npm run build
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: pipx run semgrep scan --config p/python --config p/typescript --config p/secrets --error
+      - uses: google/osv-scanner-action/osv-scanner-action@v2
+        with:
+          scan-args: --recursive ./
