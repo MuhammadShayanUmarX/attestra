@@ -2,7 +2,8 @@
 
 /* The Attestra seal (Design Pack, Foundations 06).
  * Four plates, bottom → top: dependencies, code logic (blue lines), a defect (red band),
- * the verified seal (ember). Tilts ±8° toward the cursor; layers separate on scroll.
+ * the verified seal (ember). Turns slowly in 3D; the plates open into separate pieces and close
+ * again in a loop (and open further on scroll). Tilts ±8° toward the cursor. Reduced motion: still, half open.
  * Matte materials, one warm key light, soft ember glow. */
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
@@ -48,37 +49,65 @@ function useRingGeometry(outer: number, width: number) {
   }, [outer, width]);
 }
 
+const CYCLE = 7.5; // seconds: closed → open → hold → closed
+const CLOSED_GAP = 0.13;
+const OPEN_GAP = 0.85;
+const SPIN = (Math.PI * 2) / 20; // one full turn every 20 s
+
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // easeInOutCubic
+
+/** 0 = stacked, 1 = fully open, looping. */
+function openAmount(t: number) {
+  const c = t % CYCLE;
+  if (c < 1.0) return 0; // closed
+  if (c < 2.6) return ease((c - 1.0) / 1.6); // opening
+  if (c < 5.6) return 1; // open
+  if (c < 7.2) return 1 - ease((c - 5.6) / 1.6); // closing
+  return 0;
+}
+
 function Plates({ reduced }: { reduced: boolean }) {
-  const group = useRef<THREE.Group>(null);
+  const tilt = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
   const layers = useRef<(THREE.Group | null)[]>([]);
   const plate = usePlateGeometry();
   const ring = useRingGeometry(1.1, 0.13);
   const target = useRef({ x: 0, y: 0, spread: 0 });
 
   useFrame((state, dt) => {
-    const g = group.current;
-    if (!g) return;
+    const g = tilt.current;
+    if (!g || !spin.current) return;
     const t = target.current;
+    const time = state.clock.elapsedTime;
     if (!reduced) {
       t.x = state.pointer.y * THREE.MathUtils.degToRad(8);
       t.y = state.pointer.x * THREE.MathUtils.degToRad(8);
       const vh = typeof window !== "undefined" ? window.innerHeight : 800;
       t.spread = Math.min(1, (typeof window !== "undefined" ? window.scrollY : 0) / vh);
+      spin.current.rotation.y += SPIN * dt; // 3D turntable rotation
     }
-    const k = 1 - Math.exp(-6 * dt); // critically-damped-ish follow
+    const k = reduced ? 1 : 1 - Math.exp(-6 * dt); // critically-damped-ish follow; still pose when reduced
     g.rotation.x += (t.x - g.rotation.x) * k;
     g.rotation.z += (-t.y - g.rotation.z) * k;
-    if (!reduced) g.position.y = Math.sin(state.clock.elapsedTime * 0.8) * 0.04;
+    if (!reduced) g.position.y = Math.sin(time * 0.8) * 0.04;
+
+    // open into pieces: loop, plus extra spread while scrolling
+    const open = reduced ? 0.6 : Math.max(openAmount(time), t.spread);
+    const gap = CLOSED_GAP + (OPEN_GAP - CLOSED_GAP) * open;
     layers.current.forEach((l, i) => {
       if (!l) return;
-      const goal = i * (GAP + t.spread * 0.38) + (i === 3 ? 0.12 : 0);
+      const goal = i * gap + (i === 3 ? 0.12 * open : 0);
       l.position.y += (goal - l.position.y) * k;
+      // each piece twists a little as it lifts off, alternating direction
+      const twist = (i - 1.5) * 0.16 * open;
+      l.rotation.y += (twist - l.rotation.y) * k;
     });
   });
 
   const dark = ["#22282b", "#2a3135", "#313a3f"];
   return (
-    <group ref={group}>
+    <group ref={tilt}>
+    <group ref={spin} position={[0, 0, 0]}>
       {/* 1 · dependencies */}
       <group ref={(el) => { layers.current[0] = el; }}>
         <mesh geometry={plate} castShadow receiveShadow>
@@ -122,6 +151,7 @@ function Plates({ reduced }: { reduced: boolean }) {
         <pointLight position={[0, -0.25, 0]} color="#ff5a1f" intensity={6} distance={3.5} decay={2} />
       </group>
     </group>
+    </group>
   );
 }
 
@@ -131,8 +161,8 @@ export default function Seal3D({ reduced = false }: { reduced?: boolean }) {
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, 2]}
       frameloop={reduced ? "demand" : "always"}
-      camera={{ position: [6, 8.2, 6], fov: 30 }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.75, 0)}
+      camera={{ position: [7, 8.6, 7], fov: 30 }}
+      onCreated={({ camera }) => camera.lookAt(0, 1.2, 0)}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       aria-hidden
     >
