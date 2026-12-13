@@ -122,6 +122,7 @@ function ScanResults({ scan }: { scan: Scan }) {
       </Panel>
       <div className="flex flex-wrap gap-2 font-mono text-[11.5px] text-faint">
         {(scan.checks_run ?? []).map((c) => <span key={c} className="rounded-control border border-line px-2 py-1">✓ {CHECK_NAMES[c] ?? c}</span>)}
+        {scan.depth === 'public' && <span className="px-2 py-1 text-faint">public check · hidden files not probed</span>}
       </div>
     </>
   )
@@ -132,7 +133,7 @@ export function WebsiteDetail() {
   const qc = useQueryClient()
   const site = useQuery({ queryKey: ['site', id], queryFn: () => api<Site>(`/sites/${id}`) })
   const scans = useQuery({
-    queryKey: ['site-scans', id], queryFn: () => api<Page<Scan>>(`/sites/${id}/scans`), enabled: !!site.data?.verified,
+    queryKey: ['site-scans', id], queryFn: () => api<Page<Scan>>(`/sites/${id}/scans`), enabled: !!site.data,
     refetchInterval: (q) => (['queued', 'running'].includes(q.state.data?.items[0]?.status ?? '') ? 1500 : false),
   })
   const start = useMutation({
@@ -156,14 +157,24 @@ export function WebsiteDetail() {
             {s.verified ? <span className="text-verify">ownership verified · {s.verified_method}</span> : <span className="text-ember">ownership not verified</span>}
           </div>
         </div>
-        {s.verified && <Button loading={start.isPending} disabled={!!busy} onClick={() => start.mutate()}>{latest ? 'Scan again' : 'Run free scan'}</Button>}
+        <Button loading={start.isPending} disabled={!!busy} onClick={() => start.mutate()}>{latest ? 'Scan again' : s.verified ? 'Run full scan' : 'Run public check'}</Button>
       </header>
       {start.error && <p role="alert" className="mb-4 text-[12.5px] text-critical">{start.error instanceof ApiError ? start.error.message : 'Could not start.'}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
-          {!s.verified ? <Verify site={s} /> : latest ? <ScanResults scan={latest} /> : (
-            <Panel><Empty title="Ready when you are" body="Run the free scan to see what anyone on the internet can find." /></Panel>
+          {latest ? <ScanResults scan={latest} /> : (
+            <Panel><Empty title="Ready when you are" body={s.verified
+              ? 'Run the full scan: everything a visitor sees, plus a search for exposed files.'
+              : 'The public check needs nothing from you. It loads your home page and its scripts, exactly as a visitor\'s browser does.'} /></Panel>
+          )}
+          {!s.verified && (
+            <Panel title="Want the deeper check?">
+              <p className="mb-4 text-[13px] text-muted">
+                The public check never asks for hidden files. To also look for exposed <code>.env</code>, <code>.git</code> and backup files, prove you own the site first.
+              </p>
+              <Verify site={s} />
+            </Panel>
           )}
         </div>
         <aside className="space-y-5">

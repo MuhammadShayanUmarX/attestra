@@ -20,7 +20,8 @@ async def run_site_scan(db, job: dict, allow_private: bool = False) -> str:
         return "skipped"
     status, update = "completed", {}
     try:
-        res = await asyncio.wait_for(scan_site(scan["origin"], SafeFetcher(allow_private=allow_private)), SCAN_TIMEOUT_S)
+        full = scan.get("depth", "full") == "full"
+        res = await asyncio.wait_for(scan_site(scan["origin"], SafeFetcher(allow_private=allow_private), full=full), SCAN_TIMEOUT_S)
         counts: dict[str, int] = {}
         for f in res.findings:
             counts[f.severity] = counts.get(f.severity, 0) + 1

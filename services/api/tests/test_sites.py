@@ -117,7 +117,9 @@ def test_verify_scan_and_results(api, sync_db, local_sites):
     # wrong owner: no token served
     site = LeakySite(port=int(probe.url.rsplit(":", 1)[1]))
     try:
-        assert api.post(f"/v1/sites/{sid}/scans", headers=h).json()["code"] == "site_not_verified"
+        r = api.post(f"/v1/sites/{sid}/scans", headers=h)  # unverified: allowed, but only the public check
+        assert r.status_code == 202 and r.json()["depth"] == "public"
+        sync_db.site_scans.delete_many({"site_id": sid})  # clear the cooldown for the rest of the flow
         r = api.post(f"/v1/sites/{sid}/verify", headers=h)
         assert r.status_code == 422 and r.json()["code"] == "verification_failed"
     finally:

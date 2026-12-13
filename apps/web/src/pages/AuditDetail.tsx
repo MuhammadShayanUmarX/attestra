@@ -273,7 +273,7 @@ function CertifyPanel({ audit, findings }: { audit: Audit; findings: Finding[] }
   })
   const existing = certs.data?.items.find((c) => c.audit_id === audit.id)
   const unsigned = findings.filter((f) => (f.review_state ?? 'pending') === 'pending').length
-  const blocking = findings.filter((f) => f.review_state === 'signed' && (f.verdict === 'confirmed' || f.verdict === 'verified')
+  const blocking = findings.filter((f) => f.review_state !== 'rejected' && (f.verdict === 'confirmed' || f.verdict === 'verified')
     && (f.severity === 'critical' || f.severity === 'high')).length
   const err = issue.error instanceof ApiError ? issue.error.message : issue.error ? 'Could not issue.' : null
 

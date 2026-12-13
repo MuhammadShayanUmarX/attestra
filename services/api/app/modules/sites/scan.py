@@ -246,7 +246,9 @@ def cert_days_left(host: str, port: int = 443) -> int | None:
         return None
 
 
-async def scan_site(origin: str, fetcher: SafeFetcher) -> ScanResult:
+async def scan_site(origin: str, fetcher: SafeFetcher, full: bool = True) -> ScanResult:
+    """full=False is the public check: only what a visitor's browser loads (home page, its scripts, TLS).
+    No probing of hidden paths, no cross-origin probes; those need proven ownership."""
     res = ScanResult()
     u = urlparse(origin)
     https = u.scheme == "https"
@@ -276,7 +278,8 @@ async def scan_site(origin: str, fetcher: SafeFetcher) -> ScanResult:
 
     res.checks_run += ["headers", "cookies"]
     res.add(*check_headers(home, https), *check_cookies(home, https))
-    for name, coro in (("cors", check_cors(fetcher, origin + "/")), ("exposed-files", check_files(fetcher, origin + "/"))):
+    deep = (("cors", check_cors(fetcher, origin + "/")), ("exposed-files", check_files(fetcher, origin + "/"))) if full else ()
+    for name, coro in deep:
         res.checks_run.append(name)
         try:
             res.add(*await coro)

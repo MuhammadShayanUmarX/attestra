@@ -2118,6 +2118,11 @@ export interface components {
             origin: string;
             /** @enum {string} */
             status: "queued" | "running" | "completed" | "failed";
+            /**
+             * @description public = only what a visitor's browser loads (no ownership needed); full = also probes for exposed files (ownership verified)
+             * @enum {string}
+             */
+            depth?: "public" | "full";
             findings?: components["schemas"]["SiteFinding"][];
             counts?: {
                 [key: string]: number;

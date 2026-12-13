@@ -166,13 +166,14 @@ async def start_scan(site_id: str, p: Engineer, q: Queue):
     site = await sites(p.tenant_id).get(site_id)
     if site is None:
         raise not_found("site")
-    if not out(site)["verified"]:
-        raise AppError(409, "site_not_verified", "prove you own this website before scanning it")
+    # Unverified sites get the public check only: what any visitor's browser loads. Probing hidden files needs ownership.
+    depth = "full" if out(site)["verified"] else "public"
     recent = await scans(p.tenant_id).find({"site_id": site_id, "created_at": {"$gt": utcnow() - SCAN_COOLDOWN},
                                             "status": {"$ne": "failed"}}, limit=1)
     if recent:
         raise AppError(429, "scan_rate_limited", "this website was scanned in the last 10 minutes")
-    scan = {"_id": new_id("scn"), "tenant_id": p.tenant_id, "site_id": site_id, "origin": site["origin"], "status": "queued",
+    scan = {"_id": new_id("scn"), "tenant_id": p.tenant_id, "site_id": site_id, "origin": site["origin"],
+            "status": "queued", "depth": depth,
             "findings": [], "counts": {}, "created_by": p.user_id, "created_at": utcnow(), "finished_at": None, "error": None}
     await get_db().site_scans.insert_one(scan)
     last = {"id": scan["_id"], "status": "queued", "at": scan["created_at"]}

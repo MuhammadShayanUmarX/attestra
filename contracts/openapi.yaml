@@ -1261,6 +1261,10 @@ components:
         site_id: { type: string }
         origin: { type: string }
         status: { type: string, enum: [queued, running, completed, failed] }
+        depth:
+          type: string
+          enum: [public, full]
+          description: public = only what a visitor's browser loads (no ownership needed); full = also probes for exposed files (ownership verified)
         findings: { type: array, items: { $ref: '#/components/schemas/SiteFinding' } }
         counts: { type: object, additionalProperties: { type: integer } }
         worst: { type: [string, 'null'] }
